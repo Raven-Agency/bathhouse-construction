@@ -23,6 +23,11 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
  const roof=document.getElementById("threshold")!;
  const opening=document.getElementById("opening")!;
  const critical=Array.from(document.querySelectorAll<HTMLImageElement>("#opening img,#masthead img"));
+ const urgentSet=new Set(critical);
+ // Assets do not change the box geometry. Coalesce invalidation from a burst of
+ // responsive critical swaps instead of rebuilding scroll recipes once per image.
+ let geometryQueued=false;
+ const geometry=()=>{if(!geometryQueued){geometryQueued=true;tick(()=>{geometryQueued=false;recheck()})}};
  const lower=()=>Array.from(document.querySelectorAll<HTMLImageElement>("main img, footer img"))
   .filter(e=>!opening.contains(e));
  const waiting=new WeakMap<HTMLImageElement,string>();
@@ -47,11 +52,11 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
  const settle=(img:HTMLImageElement,v:Status)=>{
   if(abort.aborted)return;
   img.dataset.pixels=v;
-  if(critical.includes(img))status(name(img),v);
+  if(urgentSet.has(img))status(name(img),v);
   // These drawings live in pre-sized plates. Pixel decode alone never
   // changes the geometry; the section ResizeObservers own real changes.
   // In particular, do not erase/rebuild the entire scroll score per image.
-  if(released&&critical.includes(img)&&v!=="loading")recheck();
+  if(released&&urgentSet.has(img)&&v!=="loading")geometry();
  };
  async function resolve(img:HTMLImageElement,urgent:boolean):Promise<void>{
   if(waiting.get(img)===src(img)&&img.dataset.pixels!=="failed")return;
@@ -106,7 +111,7 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
   if(!released||abort.aborted)return;
   watch();
   for(const img of [...critical,...lower()]){
-   if(waiting.has(img)&&waiting.get(img)!==src(img)&&img.getClientRects().length)void resolve(img,critical.includes(img));
+   if(waiting.has(img)&&waiting.get(img)!==src(img)&&img.getClientRects().length)void resolve(img,urgentSet.has(img));
   }
  }
  const opts={signal:abort};
@@ -118,8 +123,8 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
  document.addEventListener("toggle",defer,{capture:true,...opts});
  document.addEventListener("load",event=>{
   const el=event.target;
-  if(el instanceof HTMLImageElement&&(released||!critical.includes(el))&&el.closest("[data-layer]")&&waiting.get(el)!==src(el))
-   void resolve(el,critical.includes(el));
+  if(el instanceof HTMLImageElement&&(released||!urgentSet.has(el))&&el.closest("[data-layer]")&&waiting.get(el)!==src(el))
+   void resolve(el,urgentSet.has(el));
  },{capture:true,...opts});
  document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&roof.dataset.phase!=="ready")roof.dataset.phase="bypass";
@@ -140,7 +145,9 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
    if(!document.fonts){status("fonts","fallback_ready");return}
    const expected=faces.map(f=>"400 20px "+f);
    const used=await Promise.all(expected.map(f=>document.fonts.load(f,glyphs)));
-   await document.fonts.ready;
+   // Only the two exact local families used by the first render are gated.
+   // FontFaceSet.ready can also wait on unrelated descendants; these explicit
+   // loads still certify the exact faces, and the next frame checks geometry.
    if(!expected.every(f=>document.fonts.check(f,glyphs))||used.some(faces=>!faces.length||faces.some(f=>f.status!=="loaded")))
     throw new Error("font unavailable");
    status("fonts","decoded_or_ready");

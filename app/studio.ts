@@ -21,7 +21,7 @@ export function makeStudio(host:HTMLElement,canvas:HTMLCanvasElement,context:Web
  const shade=document.createElement("canvas");shade.width=shade.height=128;
  const ctx=shade.getContext("2d")!;const grad=ctx.createRadialGradient(64,64,5,64,64,63);grad.addColorStop(0,"rgba(58,43,29,0.42)");grad.addColorStop(.52,"rgba(69,51,35,0.30)");grad.addColorStop(1,"rgba(80,59,40,0)");ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
  const ao=new T.CanvasTexture(shade);const occlusion=new T.Mesh(new T.PlaneGeometry(10.3,5.7),new T.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false}));occlusion.rotation.x=-Math.PI/2;occlusion.position.y=-.1;scene.add(occlusion);
- let model:T.Group|null=null,disposed=false,raf=0,kit:Kit|undefined,wasCut:boolean|undefined;
+ let model:T.Group|null=null,disposed=false,raf=0,shown="";
  const initialYaw=.39,initialElev=.60;
  let yaw=initialYaw,elev=initialElev,zoom=1,asp=1;
  const target=new T.Vector3(.65,1.65,.10);
@@ -34,7 +34,12 @@ export function makeStudio(host:HTMLElement,canvas:HTMLCanvasElement,context:Web
  const palette=surfaces(draw);
  const release=()=>{if(model){scene.remove(model);for(const mesh of model.children as T.Mesh[])mesh.geometry.dispose();model=null}};
  const update=(k:Kit,c:boolean)=>{
-  if(k===kit&&wasCut===c)return;release();kit=k;wasCut=c;
+  // Sales/service choices are still included in the live draft, but do not
+  // invalidate geometry, texture uploads or the existing shadow map.
+  const o=k.options;
+  const shape=[k.wall,k.module,c,o.stove,o.terrace,o.finish,o.wash,o.exit,o.foundation,o.water,o.power].join("/");
+  if(shape===shown)return;
+  release();shown=shape;
   model=buildKit(k,c,palette.mat);scene.add(model);renderer.shadowMap.needsUpdate=true;target.x=k.options.terrace?.70:0;
   plane.position.y=k.options.foundation?-.11:k.module?.055:.12;occlusion.position.y=plane.position.y+.004;occlusion.scale.x=k.options.terrace?1:.81;occlusion.position.x=target.x;draw();
  };

@@ -10,7 +10,7 @@ export function Art({art,id,className="",sizes="40vw",alt="",eager=false,main=fa
  const meta=artwork[art];
  if(!meta)throw Error("Отсутствует подготовленный материал: "+art);
  const url=(width:number)=>"/assets/"+art+(width===meta.w?"":"-"+width)+".webp";
- const {props}=getImageProps({unoptimized:true,src:url(meta.w),alt,width:meta.w,height:meta.h,loading:eager?"eager":"lazy",fetchPriority:main?"high":undefined,draggable:false});
+ const {props}=getImageProps({unoptimized:true,src:url(meta.w),alt,width:meta.w,height:meta.h,loading:eager?"eager":"lazy",fetchPriority:main||id==="title"?"high":eager?"auto":"low",draggable:false});
  return <span data-layer={id} className={"layer "+className}>
   <span data-object={art} className="art-object">
    <picture>
