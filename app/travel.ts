@@ -15,7 +15,7 @@ export function travel(signal:AbortSignal, current:()=>Stage|undefined, calm:()=
   cancel();
   const start=scrollY;
   const destination=()=>Math.min(document.documentElement.scrollHeight-innerHeight,
-   Math.max(0,current()?.destination(target)??top(target)));
+   Math.max(0,current()?.destination(target)??(top(target) - (target.id==="opening"?0:(parseFloat(getComputedStyle(target).scrollMarginTop)||0)))));
   const distance=destination()-start;
   const duration=animated&&!calm()?Math.min(825,Math.max(260,240+Math.sqrt(Math.abs(distance))*6.8)):0;
   const then=performance.now();

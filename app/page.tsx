@@ -1,12 +1,13 @@
 import {Daylight} from "./daylight";
 import {ReadyScreen} from "./roof";
 import {Art, Mark, Icon, Scene, FloorPlan} from "./art";
-import {wavePath} from "./wave";
+import {Configurator} from "./configurator";
+import {Masthead} from "./masthead";
 import {
-  data, samples, signature, nav, quick, notices, capacities as C, footer, pins, reasons, channels,
+  data, samples, signature, nav, quick, notices, capacities as C, footer, channels,
   projectLabel, projectCTA, money, groupNote, isExample, type Project, type Item, type LinkId
 } from "./content";
-import {Menu, Request, More, Points, Dialog, Back, OpenPlan, Estimate, Inquiry} from "./controls";
+import {Menu, Request, More, Dialog, Back, OpenPlan, Estimate, Inquiry} from "./controls";
 
 function Collection(props: Parameters<typeof More>[0]){
  // Static records stay in the server tree; hydrate the control only when there is more to reveal.
@@ -25,20 +26,13 @@ function Links({items}:{items:LinkId[]}){
 function Opening({p}:{p:Project}){
  return <section id="opening" tabIndex={-1} aria-labelledby="main-title">
   <Scene hero p={p} slug="opening"/>
-  <header id="masthead">
-   <div className="menu-side">
-    <Menu icon={<Icon name="menu"/>}><Links items={nav.map(([k])=>k)}/></Menu>
-    <nav className="quick" aria-label="Быстрые ссылки"><Links items={quick}/></nav>
-   </div>
-   <Mark/>
-   <Request className="own" mode="custom"><Icon name="edit"/><span>Свой проект</span></Request>
-  </header>
+
   <div className="offer">
    <h1 id="main-title"><Art art="title" id="title" alt={signature.title} eager sizes="(max-width:760px) 85vw, 46vw"/></h1>
    <p>{signature.intro}</p>
    <a className="honey" href="#projects"><Icon name="play"/>Выбрать проект</a>
   </div>
-  <button type="button" className="light-pause" aria-label="Пауза движения на первом экране" aria-pressed="false" hidden><span aria-hidden="true"/></button>
+
   <div className="index">
    <Art art="index" eager id="index" alt={signature.sampleNumber} sizes="(max-width:760px) 64px, 10vw"/>
    <span>Проект {projectLabel(p)}</span>
@@ -47,28 +41,6 @@ function Opening({p}:{p:Project}){
  </section>
 }
 
-function Cutaway({p}:{p:Project}){
- return <section id="cutaway" aria-labelledby="cut-title">
-  <div className="cut">
-   <h2 id="cut-title">Как устроена<br/>{projectLabel(p)}</h2>
-   <Points><span className="model-shade" data-layer="model-shade"/><Art art="model" id="model" alt="Разрез деревянной бани с печью, полоком, отдельной моечной и террасой" sizes="(max-width:760px) 96vw, 54vw"/></Points>
-   <div className="cut-text">
-    <ol>{reasons.map(([title,text],i)=><li key={title}>
-     <span className="num" aria-hidden="true">0{i+1}</span><div><h3>{title}</h3><p>{text}</p></div>
-    </li>)}</ol>
-    <details id="pin-descriptions"><summary>Все пояснения к разрезу<i aria-hidden="true"/></summary>
-      <dl>{pins.map(p=><div key={p.id}><dt>{p.name}</dt><dd>{p.body}</dd></div>)}</dl>
-    </details>
-    <Note text={notices.scheme+" "+notices.demo}/>
-   </div>
-   <aside className="callout" data-layer="bridge"><span>На плане</span><Art art="five" id="zone-count" alt={signature.count} sizes="90px"/><span>зон бани</span></aside>
-  </div>
-  <div className="cut-edge">
-   <svg viewBox="0 0 596 57" preserveAspectRatio="none" aria-hidden="true" data-layer="wave"><path d={wavePath()}/></svg>
-  </div>
-
- </section>
-}
 function Plot(){
  return <section id="plot" aria-labelledby="plot-title">
   <div className="plot-paper">
@@ -251,10 +223,18 @@ function Contacts(){
 export default function Page(){
  return <>
   <a className="skip" href="#projects">Перейти к планировкам</a>
+  <Masthead>
+   <div className="menu-side">
+    <Menu icon={<Icon name="menu"/>}><Links items={nav.map(([k])=>k)}/></Menu>
+    <nav className="quick" aria-label="Быстрые ссылки"><Links items={quick}/></nav>
+   </div>
+   <Mark/>
+   <Request className="own" mode="custom"><Icon name="edit"/><span>Свой проект</span></Request>
+  </Masthead>
   <main>
    <Opening p={data.projects[0]}/>
    <ReadyScreen/>
-   <Cutaway p={data.projects[0]}/>
+   <Configurator/>
    <div className="handover">
     <Plot/>
     <div className="sprig" aria-hidden="true">

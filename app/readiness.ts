@@ -22,7 +22,7 @@ async function pixels(img:HTMLImageElement){
 export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
  const roof=document.getElementById("threshold")!;
  const opening=document.getElementById("opening")!;
- const critical=Array.from(opening.querySelectorAll("img"));
+ const critical=Array.from(document.querySelectorAll<HTMLImageElement>("#opening img,#masthead img"));
  const lower=()=>Array.from(document.querySelectorAll<HTMLImageElement>("main img, footer img"))
   .filter(e=>!opening.contains(e));
  const waiting=new WeakMap<HTMLImageElement,string>();
@@ -130,7 +130,7 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
  watch();
  const init=async()=>{
   status("fonts","loading");
-  const faces=[opening.querySelector(".tagline")!,document.getElementById("cut-title")!]
+  const faces=[document.querySelector("#masthead .tagline")!,document.getElementById("cf-title")!]
    .map(el=>getComputedStyle(el).fontFamily.split(",")[0]);
   const glyphs="Первый пар АБЯ 2026 m² ₽";
   const typeTask=(async()=>{
