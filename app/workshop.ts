@@ -1,7 +1,8 @@
 // A single scroll ruler. Native sticky holds the stage; the paper and the
-// joinery move independently. No ticker, timers, geometry reads or tween state
-// on a scrub frame. The outgoing invoice is always a fully printed sheet.
+// joinery move independently. One ScrollTrigger playhead; no extra per-scroll
+// timers or geometry reads. The outgoing invoice is a fully printed sheet.
 import type {Stage} from "./travel";
+import {gsap,ScrollTrigger} from "./motion-engine";
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const between=(lo:number,hi:number,v:number)=>{
@@ -20,7 +21,8 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
  const own=new AbortController(), {signal}=own;
  const field=getComputedStyle(sections[2]).backgroundImage;
  let sync:(()=>void)|undefined;
- let active=-1,stopAt:number[]=[],last="",scheduled=0,paint=0,fromKey=false;
+ let active=-1,stopAt:number[]=[],last="",scheduled=0,fromKey=false;
+ let story:gsap.core.Timeline|undefined, ruler:ScrollTrigger|undefined;
  const size=()=>bodies.map(b=>{
   const style=getComputedStyle(b);
   return Math.ceil(b.getBoundingClientRect().height-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-parseFloat(style.borderTopWidth)-parseFloat(style.borderBottomWidth));
@@ -44,7 +46,7 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
   root.dataset.active=sections[index]?.id||"between";
  }
  function clear(){
-  sync=undefined;
+  ruler?.kill();ruler=undefined;story?.kill();story=undefined;sync=undefined;
   for(const [el,keys] of touched)for(const key of keys)el.style.removeProperty(key);
   touched.clear();
   sections.forEach(e=>e.inert=false);
@@ -76,8 +78,9 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
   const order=(i:number,n:number)=>n<2?.5:i/(n-1);
   const opacity=(el:HTMLElement,n:number)=>set(el,"opacity",round(n));
   let prevA=-1,prevB=-1;
-  sync=()=>{
-   const y=clamp((scrollY-top)/run)*run;
+  const playhead={distance:0};
+  const render=()=>{
+   const y=playhead.distance;
    const A=clamp((y-a)/move1),B=clamp((y-t)/move2);
    if(A===prevA&&B===prevB)return;
    // The working samples tip in the light. The price sheet rises in front
@@ -117,6 +120,17 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
    prevA=A;prevB=B;
    accessible(A<.38?0:B>.66?2:1);
   };
+  // One reversible master: native CSS holds the stage, ScrollTrigger owns
+  // its distance; native links and keyboard use exactly the same hold map.
+  story=gsap.timeline({paused:true}).addLabel("material-samples",0)
+   .addLabel("lift-the-estimate",a).addLabel("read-the-estimate",a+move1)
+   .addLabel("uncover-the-timber",t).addLabel("read-the-steps",t+move2)
+   .to(playhead,{distance:run,duration:run,ease:"none",onUpdate:render},0);
+  ruler=ScrollTrigger.create({id:"bath-workshop",trigger:root,start:()=>here(root),
+    end:()=>here(root)+run,animation:story,scrub:true});
+  sync=()=>{story?.progress(clamp((scrollY-top)/run));render()};
+  // The keyboard may reach an anchor before the next scroll notification.
+  // Never run a second custom requestAnimationFrame scroll loop.
   // Do not paint or apply inert until rebuild has put the previous panel
   // under the user's eyes. The temporary unpinned Y can point at a different
   // panel and would otherwise steal focus from an active price selector.
@@ -136,7 +150,7 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
   const visual=bodies[old].getBoundingClientRect().top;
   const fraction=(scrollY-top)/Math.max(1,previousHeight-innerHeight);
   clear();
-  if(!expanded && heights.every(v=>v>0&&v+Math.max(48,.065*innerHeight)<=innerHeight)){
+  if(!expanded && heights.every(v=>v>0&&v+2* (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mast-offset"))||65)+12<=innerHeight)){
    build(heights,top);
   }
   if(below)window.scrollBy(0,root.offsetHeight-previousHeight);
@@ -154,9 +168,6 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
  const mo=new MutationObserver(refresh);
  mo.observe(root,{childList:true,subtree:true});
  root.addEventListener("toggle",refresh,{capture:true,signal});
- window.addEventListener("scroll",()=>{
-  if(!paint&&sync)paint=requestAnimationFrame(()=>{paint=0;sync?.()});
- },{passive:true,signal});
  function topFor(el:Element){
   const i=sections.findIndex(s=>s===el||s.contains(el));
   return sync&&i>=0?here(root)+stopAt[i]:undefined;
@@ -192,7 +203,7 @@ export function install(reflow:()=>void,releaseReading:()=>void):Stage{
    const top=here(root),delta=scrollY-top,before=root.offsetHeight;
    const position=active>=0?bodies[active].getBoundingClientRect().top:0;
    const was=!!sync,track=Math.max(0,active);
-   own.abort();ro.disconnect();mo.disconnect();cancelAnimationFrame(scheduled);cancelAnimationFrame(paint);
+   own.abort();ro.disconnect();mo.disconnect();cancelAnimationFrame(scheduled);
    clear();
    if(was&&delta>=0){
     window.scrollBy(0,delta>=before-innerHeight-1?root.offsetHeight-before:bodies[track].getBoundingClientRect().top-position);

@@ -4,30 +4,41 @@ import {useEffect} from "react";
 import {prepare} from "./readiness";
 import {travel,type Stage} from "./travel";
 import {natural} from "./drawing";
-import {reflection} from "./reflection";
+
 import {reading} from "./reading";
 
 function feedback(signal:AbortSignal){
- const motions=new Map<HTMLElement,Animation>();
- function animate(node:HTMLElement,keyframes:Keyframe[],duration:number,delay=0){
-  if(!node.animate||signal.aborted)return;
-  motions.get(node)?.cancel();
-  const a=node.animate(keyframes,{duration,delay,fill:"backwards",easing:"cubic-bezier(.21,.72,.24,1)"});
-  motions.set(node,a);
-  a.onfinish=()=>{if(motions.get(node)===a)motions.delete(node)};
- }
- function append(ev:Event){
-  const first=(ev as CustomEvent<{start:HTMLElement}>).detail.start;
-  const list=Array.from(first.parentElement!.children) as HTMLElement[];
-  const more=list.slice(list.indexOf(first));
-  more.forEach((node,i)=>{
-   const edge=first.parentElement!.id==="pieces"?"inset(0 26% 0 0)":"inset(0 0 36% 0)";
-   animate(node,[{clipPath:edge,opacity:.42},{clipPath:"inset(0)",opacity:1}],innerWidth>760?210:142,Math.min(3,i)*27);
-  });
- }
- window.addEventListener("bath-more",append,{signal});
- signal.addEventListener("abort",()=>motions.forEach(a=>a.cancel()),{once:true});
- return animate;
+ // Lazy, shared GSAP core. The first actionable state never waits for a tween.
+ let revision=0,cleanup: (()=>void)|undefined;
+ void import("gsap").then(({gsap})=>{
+  if(signal.aborted)return;
+  const transitions=new Map<HTMLElement,gsap.core.Tween>();
+  function reveal(node:HTMLElement,start:gsap.TweenVars,finish:gsap.TweenVars){
+   transitions.get(node)?.revert();
+   const tween=gsap.fromTo(node,start,{...finish,ease:"power2.out",onComplete:()=>{
+    transitions.delete(node);gsap.set(node,{clearProps:"clipPath,opacity,--selection-rule"});
+   }});
+   transitions.set(node,tween);
+  }
+  window.addEventListener("bath-more",ev=>{
+   const first=(ev as CustomEvent<{start:HTMLElement}>).detail.start;
+   const list=Array.from(first.parentElement!.children) as HTMLElement[];
+   const sample=first.parentElement!.id==="pieces";
+   list.slice(list.indexOf(first)).forEach((el,i)=>reveal(el,
+    {clipPath:sample?"inset(0 22% 0 0)":"inset(0 0 28% 0)",opacity:.6},
+    {clipPath:"inset(0)",opacity:1,duration:.20,delay:Math.min(i,3)*.024}));
+  },{signal});
+  window.addEventListener("bath-project",()=>{
+   const seq=++revision;
+   requestAnimationFrame(()=>{
+    if(seq!==revision||signal.aborted)return;
+    const sheet=document.querySelector<HTMLElement>(".estimate-sheet");
+    if(sheet)reveal(sheet,{"--selection-rule":0},{"--selection-rule":1,duration:.32});
+   });
+  },{signal});
+  cleanup=()=>{transitions.forEach(t=>t.revert());transitions.clear()};
+ });
+ signal.addEventListener("abort",()=>{revision++;cleanup?.()},{once:true});
 }
 
 export function Daylight(){
@@ -42,7 +53,7 @@ export function Daylight(){
   // Some devices temporarily report neither coarse nor fine when the primary
   // pointer changes. A real mouse may resume the scene, never a synthetic tap.
   let mouseSeen=false;
-  const fineInput=()=>fine.matches||(mouseSeen&&!coarse.matches&&innerWidth>=761);
+  const fineInput=()=>fine.matches||(mouseSeen&&matchMedia("(any-pointer:fine)").matches&&innerWidth>=761);
   const profile=()=>[calm.matches,fineInput(),wide.matches].join("/");
   let settings="",pending=true,first=true,scheduled=0,interacted=false;
   let mode=new AbortController(),stage:Stage|undefined,measure:(()=>void)|undefined;
@@ -76,14 +87,10 @@ export function Daylight(){
    }
    const openHash=()=>{if(first&&location.hash&&!interacted)navigator_.restore();first=false};
    if(calm.matches){openHash();return}
-   const animate=feedback(running.signal);
-   if(first&&!scrollY&&!location.hash&&!document.hidden){
-    const glow=hero.querySelector<HTMLElement>(".bounce");
-    const garden=hero.querySelector<HTMLElement>(".garden picture");
-    if(glow)animate(glow,[{opacity:.36},{opacity:1}],desktop?820:460);
-    if(desktop&&garden)animate(garden,[{transform:"translateY(-2.2%) scale(1.05)"},{transform:"none"}],940);
-   }
-   reflection(hero,running.signal);
+   feedback(running.signal);
+   void import("./reflection").then(({reflection})=>{
+    if(!running.signal.aborted)reflection(hero,running.signal);
+   }).catch(()=>{/* static cabin and controls remain usable */});
    const moving=natural(desktop,running.signal);
    const type=reading(desktop,running.signal);
    measure=()=>{moving();type()};

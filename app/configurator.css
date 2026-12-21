@@ -44,3 +44,39 @@ main section[id],footer{scroll-margin-top:var(--mast-offset)}
 .cf-cta{width:fit-content;font-size:clamp(11.5px,1vw,18px);padding-inline:1.33em}.cf-note{margin-top:clamp(18px,2vw,36px)}
 @media(max-width:850px){#cutaway{padding-top:34px}.cf-desk{grid-template-columns:1fr;gap:22px}.cf-view{position:static}.cf-stage{aspect-ratio:1.36;max-height:510px;min-height:0}}
 @media(max-width:420px){.cf-options{column-gap:8px}.cf-option,.cf-wall label{font-size:.87rem}.cf-views{top:3px;right:7px;gap:6px;padding-inline:4px}.cf-views button{min-height:42px;font-size:.75rem}.cf-stage{aspect-ratio:1.19}}
+
+/* A disclosure is a piece of folded paper, not text sliding across a page.
+   Intrinsic block size follows actual contents, including wrapped labels;
+   native open, click, Tab and Escape remain immediate. */
+@supports (interpolate-size:allow-keywords) and selector(details::details-content){
+ @media (prefers-reduced-motion:no-preference){
+  details{interpolate-size:allow-keywords}
+  details::details-content{block-size:0;overflow:clip;transition:block-size .23s cubic-bezier(.22,.7,.25,1),content-visibility .23s allow-discrete}
+  details[open]::details-content{block-size:auto}
+  details[open] > :not(summary){animation:none}
+ }
+}
+/* Native modal top-layer entry AND exit. No delayed UI state or fake
+   overlay: latest showModal/close wins even in the middle of reversal. */
+@supports (transition-behavior:allow-discrete) {
+ @media (prefers-reduced-motion:no-preference){
+  dialog,dialog::backdrop{transition:opacity .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}
+  dialog{opacity:0}
+  dialog:is([open],.menu[open]){animation:none;opacity:1}
+  dialog::backdrop{opacity:0}
+  dialog[open]::backdrop{opacity:1;animation:none}
+  dialog .dialog-page{transform:translateY(7px);transition:transform .19s cubic-bezier(.2,.72,.24,1)}
+  dialog.menu .dialog-page{transform:translateX(-11px)}
+  dialog[open] .dialog-page{transform:none}
+  @starting-style{
+   dialog[open],dialog[open]::backdrop{opacity:0}
+   dialog[open] .dialog-page{transform:translateY(7px)}
+   dialog.menu[open] .dialog-page{transform:translateX(-11px)}
+  }
+ }
+}
+
+@media (prefers-reduced-motion:no-preference){
+ .estimate-sheet{position:relative}
+ .estimate-sheet[style*="--selection-rule"]:after{content:"";position:absolute;inset:auto 0 0;pointer-events:none;border-bottom:2px solid #aa8155;transform:scaleX(var(--selection-rule));transform-origin:left}
+}

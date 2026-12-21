@@ -4,15 +4,15 @@ import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import type {Kit} from "./config-state";
 export type Studio={update:(k:Kit,cut:boolean)=>void;dispose:()=>void};
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
-export function makeStudio(host:HTMLElement):Studio{
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"low-power"});
- const canvas=renderer.domElement;canvas.tabIndex=0;
+export function makeStudio(host:HTMLElement,canvas:HTMLCanvasElement,context:WebGL2RenderingContext):Studio{
+ const renderer=new T.WebGLRenderer({canvas,context,antialias:true,alpha:true,powerPreference:"low-power"});
+ canvas.tabIndex=0;
  canvas.setAttribute("aria-label","Трёхмерная баня. Стрелки поворачивают, плюс и минус меняют масштаб. Клавиша Home возвращает исходный ракурс.");
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.setClearColor(0,0);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;host.appendChild(canvas);
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,4,-4,.1,80);
- const room=new RoomEnvironment();const bake=new T.PMREMGenerator(renderer);const env=bake.fromScene(room,.05);room.dispose();bake.dispose();scene.environment=env.texture;scene.environmentIntensity=.46;
+ const room=new RoomEnvironment();const bake=new T.PMREMGenerator(renderer);const env=bake.fromScene(room,.05,.1,100,{size:128});room.dispose();bake.dispose();scene.environment=env.texture;scene.environmentIntensity=.46;
  scene.add(new T.HemisphereLight(0xfff4e9,0xac9f8c,2.23));
  const key=new T.DirectionalLight(0xffefdd,2.58);key.position.set(-5.4,10,6);key.castShadow=true;
  const sc=key.shadow.camera;sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-7;sc.near=.1;sc.far=29;key.shadow.mapSize.set(1536,1536);key.shadow.bias=-.0002;key.shadow.normalBias=.025;scene.add(key);
@@ -35,7 +35,7 @@ export function makeStudio(host:HTMLElement):Studio{
  const release=()=>{if(model){scene.remove(model);for(const mesh of model.children as T.Mesh[])mesh.geometry.dispose();model=null}};
  const update=(k:Kit,c:boolean)=>{
   if(k===kit&&wasCut===c)return;release();kit=k;wasCut=c;
-  model=buildKit(k,c,palette.mat);scene.add(model);target.x=k.options.terrace?.70:0;
+  model=buildKit(k,c,palette.mat);scene.add(model);renderer.shadowMap.needsUpdate=true;target.x=k.options.terrace?.70:0;
   plane.position.y=k.options.foundation?-.11:k.module?.055:.12;occlusion.position.y=plane.position.y+.004;occlusion.scale.x=k.options.terrace?1:.81;occlusion.position.x=target.x;draw();
  };
  const size=()=>{const {width,height}=host.getBoundingClientRect();if(width&&height){asp=width/height;renderer.setSize(width,height,false);draw()}};

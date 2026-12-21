@@ -32,18 +32,25 @@ function Viewer({kit}:{kit:Kit}){
   const host=frame.current!;
   const boot=async()=>{
    if(loading||dead)return;loading=true;
-   try{const m=await import("./studio");if(dead)return;
-    const instance=m.makeStudio(host);studio.current=instance;instance.update(current.current.kit,current.current.cut);setStatus("ready");
-   }catch{studio.current?.dispose();studio.current=null;if(!dead)setStatus("error")}
+   let gl:WebGL2RenderingContext|null=null;
+   try{
+    // Do not download the renderer or build any geometry on a browser that
+    // cannot display WebGL. Use this same context for the real model.
+    const canvas=document.createElement("canvas");
+    gl=canvas.getContext("webgl2",{alpha:true,antialias:true,depth:true,stencil:false,powerPreference:"low-power"});
+    if(!gl){setStatus("error");return}
+    const m=await import("./studio");if(dead){gl.getExtension("WEBGL_lose_context")?.loseContext();return}
+    const instance=m.makeStudio(host,canvas,gl);studio.current=instance;instance.update(current.current.kit,current.current.cut);setStatus("ready");
+   }catch{studio.current?.dispose();studio.current=null;gl?.getExtension("WEBGL_lose_context")?.loseContext();if(!dead)setStatus("error")}
   };
-  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();void boot()}},{rootMargin:"350px"});
+  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();void boot()}},{rootMargin:"0px",threshold:.025});
   observer.observe(host);
   return ()=>{dead=true;observer.disconnect();studio.current?.dispose();studio.current=null};
  },[]);
  return <div className="cf-view">
   <div className="cf-stage">
    <div ref={frame} className="cf-canvas" role="group" aria-label="Интерактивная модель бани"/>
-   {status==="error"&&<Plan kit={kit}/>}
+   {status!=="ready"&&<Plan kit={kit}/>}
    {status==="ready"?<div className="cf-views" role="group" aria-label="Вид модели">{([["Разрез",true],["Фасад",false]] as const).map(([label,value])=><button type="button" key={label} aria-pressed={cut===value} onClick={()=>setCut(value)}>{label}</button>)}</div>:
     <p className="cf-state" role="status">{status==="loading"?"Загружается модель…":"Показан план сверху: 3D недоступно в этом браузере."}</p>}
   </div>

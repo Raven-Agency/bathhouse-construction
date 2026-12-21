@@ -6,8 +6,9 @@
 
 @media screen and (prefers-reduced-motion:no-preference) {
  #opening[data-light] .glazing{display:block;position:absolute;inset:0;pointer-events:none;overflow:clip;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 754 439'%3E%3Cpath d='M424 211L494 143V248L424 244ZM511 126L559 79V253L511 249ZM572 85L628 168V258L572 254ZM646 191L692 260L646 258Z' /%3E%3C/svg%3E");mask-size:100% 100%;mask-repeat:no-repeat;mix-blend-mode:screen}
- .sky-echo{display:block;position:absolute;width:73%;left:38%;height:62%;top:5%;background-size:cover;background-position:90% 45%;animation:sky-glint 15s ease-in-out infinite alternate both}
- #opening[data-light] .bounce picture{animation:deck-glint 15s -.9s ease-in-out infinite alternate both}
+ @supports not (mask-image:url("")){#opening[data-light] .glazing{display:none}}
+ .sky-echo{display:block;position:absolute;width:73%;left:38%;height:62%;top:5%;background-size:cover;background-position:90% 45%}
+
  /* A narrow sky can drift in real time. Wide artwork uses the measured
     scroll plate instead: idle motion stays local to the flue and glass. */
  @media (max-width:760px){
@@ -19,12 +20,8 @@
  .flue i{display:block;position:absolute;inset:0;transform-origin:30% 65%;background:
   radial-gradient(ellipse at 38% 55%,#c7d7e6a8,transparent 54%),
   radial-gradient(ellipse at 65% 34%,#b1c0cc92,transparent 40%),
-  radial-gradient(ellipse at 36% 68%,#d1e2eb95,transparent 30%);
-  animation:kettle 6.8s linear infinite both}
- .flue i:nth-child(2){animation-delay:-1.7s;--gust:16%}
- .flue i:nth-child(3){animation-delay:-3.4s;--gust:-11%}
- .flue i:nth-child(4){animation-delay:-5.1s;--gust:8%}
- #opening[data-light=pause] :is(.sky-echo,.bounce picture,.sky picture,.flue i){animation-play-state:paused}
+  radial-gradient(ellipse at 36% 68%,#d1e2eb95,transparent 30%);opacity:0}
+ #opening[data-light=pause] .sky picture{animation-play-state:paused}
  .handover[data-hold]{isolation:isolate}
  .handover[data-hold] #plot{position:sticky;top:0}
  .handover[data-hold] #projects{z-index:2}
@@ -61,28 +58,10 @@
  0%{transform:translate3d(-2.2%,-1%,0) scale(1.115)}
  100%{transform:translate3d(6.7%,1.4%,0) scale(1.115)}
 }
-@keyframes kettle{
- 0%{transform:translate3d(-30%,-57%,0) scale(.24,.56) rotate(-17deg);opacity:0}
- 12%{transform:translate3d(-26%,-75%,0) scale(.35,.76) rotate(-13deg);opacity:.54}
- 36%{transform:translate3d(calc(-12% + var(--gust,0%)),-120%,0) scale(.85,1.08) rotate(-22deg);opacity:.42}
- 65%{transform:translate3d(calc(35% + var(--gust,0%)),-169%,0) scale(1.44,1.22) rotate(-19deg);opacity:.23}
- 100%{transform:translate3d(112%,-230%,0) scale(2.23,1.48) rotate(-12deg);opacity:0}
-}
-@keyframes sky-glint{
- 0%{transform:translateX(-22%) translateY(3%);opacity:.18}
- 39%{opacity:.37}
- 71%{opacity:.27}
- 100%{transform:translateX(15%) translateY(-2%);opacity:.59}
-}
-@keyframes deck-glint{
- 0%{opacity:.72} 36%{opacity:.98} 68%{opacity:.82} 100%{opacity:1}
-}
 @keyframes joinery{from{stroke-dasharray:1;stroke-dashoffset:.37}to{stroke-dasharray:1;stroke-dashoffset:0}}
 @keyframes heading-set{from{opacity:.73;translate:5px 0}}
 @media screen and (max-width:760px) and (prefers-reduced-motion:no-preference){
- .sky-echo{animation-duration:18s}
  .flue{opacity:.96}
- #opening[data-light] .bounce picture{animation-duration:14s}
 }
 @media screen and (max-height:540px) and (orientation:landscape) and (prefers-reduced-motion:no-preference) {
 }

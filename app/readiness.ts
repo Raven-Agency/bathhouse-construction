@@ -48,7 +48,10 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
   if(abort.aborted)return;
   img.dataset.pixels=v;
   if(critical.includes(img))status(name(img),v);
-  if(released&&v!=="loading")recheck();
+  // These drawings live in pre-sized plates. Pixel decode alone never
+  // changes the geometry; the section ResizeObservers own real changes.
+  // In particular, do not erase/rebuild the entire scroll score per image.
+  if(released&&critical.includes(img)&&v!=="loading")recheck();
  };
  async function resolve(img:HTMLImageElement,urgent:boolean):Promise<void>{
   if(waiting.get(img)===src(img)&&img.dataset.pixels!=="failed")return;
@@ -126,7 +129,7 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
  bypass.addEventListener("click",()=>{roof.dataset.phase="bypass";roof.setAttribute("aria-busy","false")},opts);
  abort.addEventListener("abort",()=>{observer.disconnect();clearTimeout(resize);frames.forEach(cancelAnimationFrame)},{once:true});
 
- for(const id of [...critical.map(name),"fonts","studies","first-frame"])states.set(id,"pending");
+ for(const id of [...critical.map(name),"fonts","first-frame"])states.set(id,"pending");
  watch();
  const init=async()=>{
   status("fonts","loading");
@@ -142,14 +145,8 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
     throw new Error("font unavailable");
    status("fonts","decoded_or_ready");
   })();
-  status("studies","loading");
-  const unique=new Set(lower().map(poster).filter(Boolean));
-  const studies=Promise.all([...unique].map(uri=>{
-   const img=new Image();img.src=uri!;return pixels(img);
-  })).then(()=>status("studies",unique.size?"decoded_or_ready":"failed"));
   await Promise.all([
    bounded(typeTask,6200).catch(()=>status("fonts","failed")),
-   bounded(studies,5500).catch(()=>status("studies","failed")),
    ...critical.map(img=>resolve(img,true))
   ]);
   if(abort.aborted)return;
