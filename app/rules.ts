@@ -16,7 +16,7 @@ export function draft(choice:Choice, answers:Answers, projects:Summary[]){
  if(p){
   lines.push((isExample(p)?"За ориентир беру демонстрационный проект ":"Меня интересует проект ")+projectLabel(p)+".", [p.kind,p.bath.toLowerCase(),p.exit.toLowerCase()].join(", ")+".");
   if(p.price&&Number.isFinite(p.price)&&p.price>0)lines.push((isExample(p)?"Сумма в примере, не оферта: ":"Указанная сумма: ")+money(p.price)+".");
- } else lines.push(choice.mode==="custom"?"Есть свой эскиз. Хочу обсудить индивидуальный проект.":"Пока выбираю планировку. Помогите сравнить варианты.");
+ } else lines.push(choice.mode==="custom"?"Хочу обсудить индивидуальный проект.":"Пока выбираю планировку. Помогите сравнить варианты.");
  if(choice.topic.trim())lines.push(choice.topic.trim());
  for(const key of ["location","rooms","question"] as const){
   const value=answers[key].trim();
