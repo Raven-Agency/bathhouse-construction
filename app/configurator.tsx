@@ -1,19 +1,25 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Request} from "./controls";
-import {components,pack,preset,specification,toggle,walls,work,type Kit,type Wall,type Work} from "./config-state";
+import {preset,specification,toggle,walls,work,type Kit,type Wall,type Work} from "./config-state";
+import {plan} from "./house-plan";
 import type {Studio} from "./studio";
 
 function Plan({kit}:{kit:Kit}){
- const o=kit.options;
- return <svg className="cf-fallback" viewBox="0 0 360 210" role="img" aria-label="Схема выбранных помещений и оборудования сверху">
-  <g stroke="#715e48" strokeWidth="2"><path d="M25 42H262V176H25Z" fill="#c8a479"/><path d="M31 49H256V169H31Z" fill="#e6d3ad"/>
-   <path d="M106 48V116M106 145V169" fill="none" strokeWidth="4"/>
-   {o.wash&&<path d="M200 48V119M200 145V169" fill="none" strokeWidth="4"/>}
-   {o.terrace&&<path d="M262 42H330V176H262ZM278 42V176M295 42V176M312 42V176" fill="#d9b685"/>}
-   {o.finish&&<path d="M38 57H96V83H38ZM38 70H96" fill="#b99565"/>}
-   {o.stove&&<rect x="55" y="130" width="23" height="23" rx="3" fill="#4a4941"/>}
-   {o.wash&&<path d="M212 56H248V88H212Z" fill="#bfc9c1"/>}
+ const o=kit.options,{halfLength:l,halfDepth:s,entry,deckDoor,hall}=plan;
+ const x=(v:number)=>145+v*34,z=(v:number)=>87+v*34;
+ const partition=(at:number)=>`M${x(at)} ${z(-s)}V${z(hall.z-hall.width/2)}M${x(at)} ${z(hall.z+hall.width/2)}V${z(s)}`;
+ return <svg className="cf-fallback" viewBox="0 0 322 189" role="img" aria-label="Вход с улицы в предбанник. Из предбанника проходят через моечную в парную.">
+  <g stroke="#715e48" strokeWidth="2">
+   <path d={`M${x(-l)} ${z(-s)}H${x(l)}V${z(s)}H${x(-l)}Z`} fill="#e6d3ad" stroke="none"/>
+   <path d={`M${x(plan.steamWall)} ${z(-s)}H${x(plan.washWall)}V${z(s)}H${x(plan.steamWall)}Z`} fill="#d2c8b7" stroke="none"/>
+   {o.terrace&&<path d={`M${x(l)} ${z(-s)}H${x(4.79)}V${z(s)}H${x(l)}M${x(3.43)} ${z(-s)}V${z(s)}M${x(3.86)} ${z(-s)}V${z(s)}M${x(4.29)} ${z(-s)}V${z(s)}`} fill="#d0aa7e" strokeWidth="1"/>}
+   <path d={`M${x(entry.x-entry.width/2)} ${z(s)}H${x(-l)}V${z(-s)}H${x(l)}V${z(o.terrace&&o.exit?deckDoor.z-deckDoor.width/2:s)}M${x(l)} ${z(o.terrace&&o.exit?deckDoor.z+deckDoor.width/2:s)}V${z(s)}H${x(entry.x+entry.width/2)}`} fill="none" strokeWidth="4"/>
+   <path d={partition(plan.steamWall)+(o.wash?partition(plan.washWall):"")} fill="none" strokeWidth="3"/>
+   <path d={`M${x(entry.x-.66)} ${z(s)+3}H${x(entry.x+.66)}V${z(s)+14}H${x(entry.x-.66)}Z`} fill="#b99565"/>
+   {o.finish&&<path d="M53 41H107V61H53ZM182 43H233V56H182Z" fill="#b99565"/>}
+   {o.stove&&<rect x="57" y="106" width="17" height="17" rx="2" fill="#434340"/>}
+   <rect x="128" y="43" width="31" height="28" rx="1" fill="#b4bebe"/>
   </g></svg>;
 }
 function Viewer({kit}:{kit:Kit}){
@@ -28,55 +34,42 @@ function Viewer({kit}:{kit:Kit}){
    if(loading||dead)return;loading=true;
    try{const m=await import("./studio");if(dead)return;
     const instance=m.makeStudio(host);studio.current=instance;instance.update(current.current.kit,current.current.cut);setStatus("ready");
-   }catch{if(!dead)setStatus("error")}
+   }catch{studio.current?.dispose();studio.current=null;if(!dead)setStatus("error")}
   };
-  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();void boot()}},{rootMargin:"400px"});
+  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();void boot()}},{rootMargin:"350px"});
   observer.observe(host);
   return ()=>{dead=true;observer.disconnect();studio.current?.dispose();studio.current=null};
  },[]);
- return <div className="cf-view" id="cf-viewer">
+ return <div className="cf-view">
   <div className="cf-stage">
    <div ref={frame} className="cf-canvas" role="group" aria-label="Интерактивная модель бани"/>
    {status==="error"&&<Plan kit={kit}/>}
-   <span className="cf-plate">МАКЕТ <i/> 01</span>
-   {status!=="error"&&<div className="cf-views" aria-label="Вид модели">{[[true,"Разрез"],[false,"Фасад"]].map(([value,label])=><button type="button" key={String(label)} aria-pressed={cut===value} onClick={()=>setCut(value===true)}>{label}</button>)}</div>}
-   {status==="ready"?<div className="cf-pad">
-    <button aria-label="Повернуть влево" type="button" onClick={()=>studio.current?.turn(-1)}>↶</button>
-    <button aria-label="Вернуть исходный ракурс" type="button" onClick={()=>studio.current?.reset()}>⌂</button>
-    <button aria-label="Повернуть вправо" type="button" onClick={()=>studio.current?.turn(1)}>↷</button>
-   </div>:<div className="cf-state">{status==="loading"?"Готовим макет…":"Показан план сверху: 3D недоступно в этом браузере."}</div>}
-   <span className="cf-axes" aria-hidden="true">⌖ &nbsp; {status==="error"?"План":"3D"}</span>
+   {status==="ready"?<div className="cf-views" role="group" aria-label="Вид модели">{([["Разрез",true],["Фасад",false]] as const).map(([label,value])=><button type="button" key={label} aria-pressed={cut===value} onClick={()=>setCut(value)}>{label}</button>)}</div>:
+    <p className="cf-state" role="status">{status==="loading"?"Загружается модель…":"Показан план сверху: 3D недоступно в этом браузере."}</p>}
   </div>
-  <div className="cf-caption"><span>{status==="ready"?"Потяните макет, чтобы повернуть":"Наглядная схема комплектации"}</span><span>Не рабочий чертёж</span></div>
-  <a className="cf-jump" href="#cf-choices">К настройкам ↓</a>
  </div>;
 }
 export function Configurator(){
  const [kit,set]=useState<Kit>(()=>preset(true));
- const active=pack(kit),lots=components(kit);
  const opt=(id:Work)=>{
-  const blocked=id==="exit"&&(!kit.options.wash||!kit.options.terrace);
+  const blocked=id==="exit"&&!kit.options.terrace;
   return <label className="cf-option" key={id}><input type="checkbox" checked={kit.options[id]} disabled={blocked} onChange={()=>set(v=>toggle(v,id))}/><span>{work[id]}</span></label>
  };
  return <section id="cutaway" aria-labelledby="cf-title"><div className="width cf-wrap">
-  <div className="cf-edition"><span>02 / Конфигуратор</span><i/><span>Мастерская проекта</span></div>
-  <div className="cf-intro"><h2 id="cf-title">Соберите свою баню</h2><p>Выберите стены и работы. Печь, полки и террасу можно сразу рассмотреть на макете.</p></div>
+  <h2 id="cf-title">Собери свою баню</h2>
   <div className="cf-desk">
    <Viewer kit={kit}/>
-   <div className="cf-panel" id="cf-choices">
-    <fieldset><legend>С чего начать</legend><div className="cf-preset">{[[false,"Коробка"],[true,"Под ключ"]].map(([full,label])=><button type="button" key={String(label)} aria-pressed={active===label} onClick={()=>set(v=>preset(full===true,v.wall,v.module))}>{label}</button>)}</div></fieldset>
+   <div className="cf-panel">
     <fieldset><legend>Стены</legend><div className="cf-wall">{(Object.entries(walls) as [Wall,string][]).map(([v,label])=><label key={v}><input type="radio" name="cf-wall" value={v} checked={kit.wall===v} onChange={()=>set(k=>({...k,wall:v}))}/><span>{label}</span></label>)}</div></fieldset>
-    <fieldset><legend>Оснащение и планировка</legend><div className="cf-options">{(["stove","terrace","finish","wash"] as const).map(opt)}</div></fieldset>
+    <fieldset><legend>Оснащение и планировка</legend><div className="cf-options">{(["stove","terrace","finish","wash","exit"] as const).map(opt)}</div></fieldset>
     <details className="cf-extra"><summary>Поставка и другие работы<i aria-hidden="true"/></summary>
      <label className="cf-supply">Как доставить<select value={kit.module?"module":"kit"} onChange={e=>set(k=>({...k,module:e.target.value==="module"}))}><option value="kit">Комплект деталей</option><option value="module">Готовый модуль</option></select></label>
-     <div className="cf-options">{(["exit","design","assembly","foundation","delivery","water","power"] as const).map(opt)}</div>
-     <p>Прямой выход доступен с моечной и террасой. Возможность доставки модулем зависит от подъезда.</p>
+     <div className="cf-options">{(["design","assembly","foundation","delivery","water","power"] as const).map(opt)}</div>
+     <p className="disclosure">Возможность доставки модулем зависит от подъезда.</p>
     </details>
-    <div className="cf-summary"><span className="cf-kicker">Ваш выбор</span><strong>{active} · {walls[kit.wall]}</strong><p aria-live="polite">{kit.module?"Готовый модуль":"Комплект деталей"}. {lots.join(", ")}.</p>
-     <a className="cf-jump cf-review" href="#cf-viewer">Посмотреть выбранное на макете ↑</a>
-     <Request className="honey cf-cta" mode="custom" topic={specification(kit)}>Обсудить комплектацию <b aria-hidden="true">↗</b></Request>
-    </div>
+    <Request className="honey cf-cta" mode="custom" topic={specification(kit)}>Обсудить комплектацию<svg className="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55"><path d="M2 12h20m-7-7 7 7-7 7"/></svg></Request>
    </div>
-  </div><p className="cf-note">Демонстрационные варианты. Состав работ, совместимость и стоимость уточняют по проекту и участку.</p>
+  </div>
+  <p className="disclosure cf-note">Демонстрационные варианты. Состав и стоимость работ уточняют по проекту и участку.</p>
  </div></section>;
 }

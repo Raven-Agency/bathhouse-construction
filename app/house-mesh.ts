@@ -1,18 +1,20 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
+import {plan} from "./house-plan.ts";
 import type {Kit} from "./config-state";
 
 type MaterialName=keyof ReturnType<typeof surfaces>["mat"];
 type Axis="x"|"y"|"z";
 export function surfaces(render:()=>void){
- const tex=(name:string)=>{const t=new T.TextureLoader().load("/materials/"+name+".webp",render);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
- const wood=tex("larch"),metal=tex("zinc"),stone=tex("mineral");
+ const tex=(name:string,color=true)=>{const t=new T.TextureLoader().load("/materials/"+name+".webp",render);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
+ const wood=tex("larch"),grain=tex("larch-grain",false),metal=tex("zinc"),stone=tex("mineral");
  const surface=(color:string,map:T.Texture|null=null,roughness=.78,metalness=0)=>new T.MeshStandardMaterial({color,map,roughness,metalness,side:T.DoubleSide});
- const mat={cedar:surface("#b48b60",wood),cedar2:surface("#c6a073",wood),larch:surface("#fff0cf",wood),light:surface("#ffefd2",wood),darkwood:surface("#674b38",wood),end:surface("#be975f",wood),base:surface("#888174",stone),
-  seam:surface("#3c4243",metal,.47,.36),flashing:surface("#778183",metal,.44,.47),iron:surface("#353938",metal,.59,.22),stainless:surface("#c5c6bb",metal,.34,.49),
-  water:surface("#517b86",null,.5,.18),power:surface("#846c40"),charcoal:surface("#494943",stone),pebble:surface("#797b74",stone),tile:surface("#e0d5c2",stone),glass:surface("#8fa9a7",null,.19,.24),rubber:surface("#292e2c"),ember:surface("#b06536")};
- mat.glass.transparent=true;mat.glass.opacity=.44;mat.glass.depthWrite=false;
- return {mat,dispose:()=>{Object.values(mat).forEach(m=>m.dispose());[wood,metal,stone].forEach(t=>t.dispose())}};
+ const mat={cedar:surface("#987e63",wood,.84),cedar2:surface("#a3886e",wood,.83),larch:surface("#d7c6ae",wood,.76),light:surface("#eee0c7",wood,.78),darkwood:surface("#665748",wood,.87),end:surface("#af9273",wood,.87),base:surface("#817d75",stone,.96),
+  seam:surface("#444b4c",metal,.65,.25),flashing:surface("#5e676a",metal,.54,.32),iron:surface("#2f3334",metal,.57,.29),stainless:surface("#bbc0bc",metal,.39,.45),
+  water:surface("#517b86",null,.5,.18),charcoal:surface("#494943",stone,.99),pebble:surface("#727068",stone,.91),tile:surface("#c5bdb0",stone,.82),grout:surface("#938b7f",stone,.92),glass:surface("#97a6a6",null,.31,.16),rubber:surface("#292e2c"),ember:surface("#895233")};
+ for(const m of [mat.cedar,mat.cedar2,mat.larch,mat.light,mat.darkwood,mat.end]){m.bumpMap=grain;m.bumpScale=.007;m.roughnessMap=grain}
+ mat.glass.transparent=true;mat.glass.opacity=.35;mat.glass.depthWrite=false;
+ return {mat,dispose:()=>{Object.values(mat).forEach(m=>m.dispose());[wood,grain,metal,stone].forEach(t=>t.dispose())}};
 }
 export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["mat"]){
  const batches=new Map<MaterialName,T.BufferGeometry[]>(),root=new T.Group();
@@ -20,46 +22,64 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);
   if(!batches.has(m))batches.set(m,[]);batches.get(m)!.push(g);
  };
- // Metric UVs use the member's grain direction, not the default stretched unit-square box UV.
- const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:MaterialName,axis:Axis=w>=h&&w>=d?"x":h>=d?"y":"z",rx=0)=>{
-  const g=new T.BoxGeometry(w,h,d);const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
-  const seed=Math.abs(Math.sin(x*31.7+y*41.9+z*79.2));
+ // Use metric UVs in the member's coordinate system; longitudinal fibres
+ // never rotate when the model, camera, or door leaf rotates.
+ const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:MaterialName,axis:Axis=w>=h&&w>=d?"x":h>=d?"y":"z",rx=0,ry=0)=>{
+  const g=new T.BoxGeometry(w,h,d),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+  const seed=Math.abs(Math.sin(x*31.7+z*79.2));
   for(let i=0;i<p.count;i++){
    const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),nx=Math.abs(n.getX(i))>.5,ny=Math.abs(n.getY(i))>.5;
    let a:number,b:number;
-   if(axis==="x"){a=nx?Z:X;b=ny?Z:Y}else if(axis==="y"){a=ny?X:Y;b=nx?Z:X;if(ny)b=Z}else{a=!nx&&!ny?X:Z;b=ny?X:Y}
-   uv.setXY(i,a/2.5+seed,b/.62+seed*3.1);
+   if(axis==="x"){a=nx?Z:X+x;b=ny?Z:Y+y}else if(axis==="y"){a=ny?X:Y+y;b=nx?Z:ny?Z:X}else{a=!nx&&!ny?X:Z+z;b=ny?X:Y+y}
+   uv.setXY(i,a/1.72+(axis==="y"?seed:0),b/.44+seed*.8);
   }
-  put(g,x,y,z,m,rx);
+  put(g,x,y,z,m,rx,ry);
  };
  const cylinder=(x:number,y:number,z:number,r:number,len:number,m:MaterialName,axis:Axis="y",n=18)=>{
   const g=new T.CylinderGeometry(r,r,len,n);const uv=g.attributes.uv;
   if(axis!=="y"){for(let i=0;i<uv.count;i++){const u=uv.getX(i),v=uv.getY(i);uv.setXY(i,v*len/2.5+Math.abs(Math.sin(y*63)),u*Math.PI*r/.31)}}
   put(g,x,y,z,m,axis==="z"?Math.PI/2:0,0,axis==="x"?Math.PI/2:0);
  };
- const {options:o,wall}=kit;const F=.43,H=2.62,B=F+H,S=1.65,L=3.0,rise=.94;
- const timber=(i:number)=>i%4===0?"cedar":"cedar2";
+ const {options:o,wall}=kit;const F=.43,H=2.62,B=F+H,S=plan.halfDepth,L=plan.halfLength,rise=.94;
+ const {steamWall,washWall,hall,entry,deckDoor}=plan;const secondary=o.terrace&&o.exit;
+ const timber=(i:number)=>Math.sin(i*12.7)>.18?"cedar":"cedar2";
  // Continuous structural base: foundation is a separate, optional site scope.
  box(0,.27,0,6.08,.24,3.38,"darkwood");
  if(kit.module){for(const x of [-2.9,0,2.9])box(x,.12,0,.14,.12,3.48,"iron");for(const z of [-1.6,1.6])box(0,.13,z,6.2,.15,.12,"iron")}
  if(o.foundation){for(const x of [-2.7,0,2.7])for(const z of [-1.39,1.39]){box(x,.04,z,.53,.27,.54,"base");box(x,.175,z,.42,.045,.43,"rubber")}}
- for(let i=0;i<30;i++)box(-2.9+i*.2,F-.049,0,.195,.095,3.32,o.finish?"light":"cedar","z");
+ // Lay tighter boards with separate mineral flooring reserved for the wet zone.
+ const floor=(a:number,b:number,m:MaterialName)=>{
+  const count=Math.ceil((b-a)/.15),step=(b-a)/count;
+  for(let i=0;i<count;i++)box(a+(i+.5)*step,F-.05,0,step-.002,.1,3.32,m,"z");
+ };
+ floor(-L,steamWall,o.finish?"light":"cedar2");floor(washWall,L,o.finish?"larch":"cedar2");
+ const tileW=(washWall-steamWall)/5,tileD=3.3/10;
+ box((washWall+steamWall)/2,F-.061,0,washWall-steamWall,.116,3.3,"grout");
+ for(let i=0;i<5;i++)for(let j=0;j<10;j++)box(steamWall+(i+.5)*tileW,F-.013,-S+(j+.5)*tileD,tileW-.008,.026,tileD-.008,"tile","z");
+ // A splash-safe wall lining visually ties the shower to the tiled middle floor.
+ box((steamWall+washWall)/2,F+.91,-S+.09,washWall-steamWall-.045,1.82,.031,"grout");
+ for(let i=0;i<5;i++)for(let j=0;j<6;j++)box(steamWall+(i+.5)*tileW,F+(j+.5)*.303,-S+.11,tileW-.008,.295,.018,"tile","y");
+ // The front entry always has its own landing and treads, independent of the terrace.
+ box(entry.x,.343,1.97,1.16,.145,.51,"darkwood");
+ for(let i=0;i<4;i++)box(entry.x,.43-.023,1.75+i*.133,1.23,.046,.128,"larch","x");
+ box(entry.x,.23,2.38,1.24,.17,.28,"cedar2");
+ box(entry.x,.17,2.59,1.31,.10,.17,"cedar");
  // A wall segment including its real board joints. front/back run on X, gables on Z.
  function wallRun(axis:"x"|"z",fixed:number,a:number,b:number,low:number,high:number){
-  const len=b-a,mid=(a+b)/2;
+  const len=b-a,mid=(a+b)/2,aStart=a;
   const rect=(q:number,y:number,l:number,h:number,th:number,key:MaterialName,grain:Axis)=>axis==="x"?box(q,y,fixed,l,h,th,key,grain):box(fixed,y,q,th,h,l,key,grain);
   if(wall==="frame"){
-   rect(mid,(low+high)/2,len,high-low,.102,"darkwood",axis);
+   rect(mid,(low+high)/2,len,high-low,.127,"cedar",axis);
    const count=Math.ceil(len/.19);
-   for(let i=0;i<count;i++)rect(a+len/count*(i+.5),(low+high)/2,len/count-.012,high-low,.145,timber(i),"y");
+   for(let i=0;i<count;i++)rect(a+len/count*(i+.5),(low+high)/2,len/count-.005,high-low,.145,timber(i),"y");
   }else{
    const step=H/13,first=Math.floor((low-F)/step+.000001),last=Math.ceil((high-F)/step-.000001);
    for(let i=first;i<last;i++){
     const y0=Math.max(low,F+step*i),y1=Math.min(high,F+step*(i+1)),th=y1-y0,y=(y0+y1)/2;
-    if(wall==="log"){const g=new T.CylinderGeometry(step*.571,step*.571,len+.075,14);if(th<step*.99)g.scale(th/step,1,1);const uv=g.attributes.uv;
-     for(let k=0;k<uv.count;k++){const a=uv.getX(k),b=uv.getY(k);uv.setXY(k,b*len/2.5+(i*.143)%1,a*.96)}
+    if(wall==="log"){const g=new T.CylinderGeometry(step*.571,step*.571,len+.024,24);if(th<step*.99)g.scale(th/step,1,1);const uv=g.attributes.uv;
+     for(let k=0;k<uv.count;k++){const a=uv.getX(k),b=uv.getY(k);uv.setXY(k,(b*len+(axis==="x"?aStart:0))/1.72+(i*.23)%1,a*1.52)}
      put(g,axis==="x"?mid:fixed,y,axis==="x"?fixed:mid,timber(i),axis==="z"?Math.PI/2:0,0,axis==="x"?Math.PI/2:0);
-    }else rect(mid,y,len+.026,Math.max(.006,th-.007),.185,timber(i),axis)
+    }else rect(mid,y,len+.007,Math.max(.004,th-.0035),.185,timber(i),axis)
    }
   }
  }
@@ -76,18 +96,26 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   if(bot>F+.01)wallRun(axis,f,c-w/2,c+w/2,F,bot);
   wallRun(axis,f,c-w/2,c+w/2,top,B);pane(axis,f,c,bot,w,top-bot,door);
  }
- perforated("x",-S,-L,L,.65,1.72,F+.88,F+1.98);
- perforated("z",-L,-S,S,-.3,1.08,F+1.04,F+1.95);
+ perforated("x",-S,-L,steamWall,-1.96,.81,F+1.12,F+1.76);
+ wallRun("x",-S,steamWall,washWall,F,B);
+ perforated("x",-S,washWall,L,1.76,1.39,F+1.00,F+2.11);
+ perforated("z",-L,-S,S,-.52,.62,F+1.24,F+1.88);
+ const frontLow=entry.x-entry.width/2,frontHigh=entry.x+entry.width/2;
+ const deckLow=deckDoor.z-deckDoor.width/2,deckHigh=deckDoor.z+deckDoor.width/2;
+ // Build both closed façade openings and cut edges around the very same door centres.
  if(!cut){
-  // Continuous front wall with a glazed main door and sauna window.
-  perforated("x",S,-L,-.9,-1.92,1.14,F+1.12,F+1.98);
-  perforated("x",S,-.9,L,.36,.91,F,F+2.14,true);
-  if(o.exit)perforated("z",L,-S,S,.23,.91,F,F+2.12,true);
-  else perforated("z",L,-S,S,-.18,.97,F+1.06,F+1.98);
+  perforated("x",S,-L,L,entry.x,entry.width,F,F+2.10,true);
+  if(secondary)perforated("z",L,-S,S,deckDoor.z,deckDoor.width,F,F+2.03,true);
+  else perforated("z",L,-S,S,-.38,1.04,F+1.01,F+1.95);
  }else{
-  wallRun("x",S,-L,L,F,F+.15);
-  if(o.exit){wallRun("z",L,-S,-.225,F,F+.7);wallRun("z",L,.685,S,F,F+.34);pane("z",L,.23,F,.91,2.12,true)}
-  else{wallRun("z",L,-S,S,F,F+.57)}
+  wallRun("x",S,-L,frontLow,F,F+.12);wallRun("x",S,frontHigh,L,F,F+.12);
+  for(const x of [frontLow,frontHigh])box(x,F+.31,S,.068,.62,.20,"iron","y");
+  box(entry.x,F-.009,S,entry.width,.022,.23,"flashing","x");
+  if(secondary){
+   wallRun("z",L,-S,deckLow,F,F+.33);wallRun("z",L,deckHigh,S,F,F+.12);
+   for(const z of [deckLow,deckHigh])box(L,F+.239,z,.19,.478,.065,"iron","y");
+   box(L,F-.009,deckDoor.z,.21,.022,deckDoor.width,"flashing","z");
+  }else wallRun("z",L,-S,S,F,F+.25);
  }
  // Triangular gable boarding fits the actual roof profile.
  for(const side of [-1,1]){
@@ -101,7 +129,7 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   const z=side*half/2,y=peak-half/2*Math.tan(slope),angle=side*slope;
   box(0,y-.07,z,6.39,.105,slant,"larch","x",angle);
   box(0,y,z,6.48,.065,slant+.05,"seam","z",angle);
-  for(let i=0;i<21;i++)box(-3.17+i*.316,y+.05,z,.024,.044,slant,"flashing","z",angle);
+  for(let i=0;i<21;i++)box(-3.17+i*.316,y+.044,z,.018,.024,slant,"seam","z",angle);
   for(const x of [-3.23,3.23])box(x,y,z,.04,.13,slant+.04,"flashing","z",angle);
   box(0,peak-half*Math.tan(slope)-.04,side*half,6.5,.14,.085,"iron");
  }
@@ -113,13 +141,27 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   // A continuous verge trims the sawn gable boards.
   box(-L,B+rise/2-.012,S/2,.18,.09,Math.hypot(S,rise)+.06,"larch","z",slope);
  }
- // Steam-room partition at the far/left end of the lounge, with a doorway.
- function partition(x:number,ht:number,mirror=false){const dir=mirror?-1:1;
-  for(let i=0;i<11;i++){const z=(-1.52+i*.161)*dir;box(x,F+ht/2,z,.10,ht,.156,"light","y")}
-  box(x,F+Math.min(ht,2.04),.62*dir,.12,.10,.95,"cedar2");
-  box(x,F+Math.min(ht,2.04)/2,1.075*dir,.12,Math.min(ht,2.04),.10,"cedar2");
+ // A full-height interior wall in facade mode and a clipped wall in cutaway.
+ // Real clear doorways line up between the entry, wet zone and steam room.
+ function partition(x:number,ht:number){
+  const lo=hall.z-hall.width/2,hi=hall.z+hall.width/2,head=2.06;
+  const segment=(a:number,b:number,low:number,high:number)=>{
+   const count=Math.ceil((b-a)/.17),step=(b-a)/count;
+   for(let i=0;i<count;i++)box(x,F+(high+low)/2,a+(i+.5)*step,.12,high-low,step-.0024,"light","y");
+  };
+  segment(-S+.075,lo,0,ht);segment(hi,S-.077,0,ht);if(ht>head)segment(lo,hi,head,ht);
+  for(const z of [lo,hi])box(x,F+Math.min(ht,head)/2,z,.165,Math.min(ht,head),.055,"larch","y");
+  if(!cut)box(x,F+head, hall.z,.16,.07,hall.width+.054,"larch","z");
+  // A cut door leaf parked open beside the frame, leaving the central passage clear.
+  if(cut){
+   const angle=-1.38,leaf=.82,centerX=x+Math.sin(angle)*leaf/2,centerZ=lo+.025+Math.cos(angle)*leaf/2,ht=.81;
+   box(centerX,F+ht/2,centerZ,.045,ht,leaf,"glass","y",0,angle);
+   for(const sign of [-1,1])box(centerX+sign*Math.sin(angle)*(leaf-.036)/2,F+ht/2,centerZ+sign*Math.cos(angle)*(leaf-.036)/2,.057,ht,.038,"larch","y",0,angle);
+   for(const y of [F+.026,F+ht-.025])box(centerX,y,centerZ,.055,.05,leaf,"larch","z",0,angle);
+  }else pane("z",x,hall.z,F,hall.width-.05,head,true);
  }
- partition(-.91,cut?1.52:2.22);
+ partition(steamWall,cut?1.07:H);
+ if(o.wash)partition(washWall,cut?.96:H);
  if(o.finish){
   // Two tier sauna benches: spaced boards, supports, rounded timber bucket and bands.
   for(const [z,y,d] of [[-1.10,1.18,.8],[-.50,.80,.42]]){
@@ -128,10 +170,12 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   }
   for(const y of [1.50,1.65,1.80])box(-1.92,y,-1.54,1.82,.095,.07,"light");
   cylinder(-1.28,1.34,-1.12,.15,.26,"cedar2");for(const y of [1.26,1.41])cylinder(-1.28,y,-1.12,.154,.018,"iron");
-  // Slatted lounge bench and small timber table under the picture window.
-  for(let i=0;i<4;i++)box(.19,.89,-1.15+i*.095,1.82,.07,.09,"larch");
-  for(const x of [-.54,.91])box(x,.65,-1.02,.08,.42,.34,"darkwood");
-  box(.28,1,-.38,.67,.085,.44,"light");box(.28,.72,-.38,.11,.52,.11,"iron");
+  // Entry bench and coat pegs signal the changing/relaxation room.
+  for(let i=0;i<5;i++)box(1.86,.89,-1.48+i*.087,1.48,.06,.085,"larch","x");
+  for(const x of [1.25,2.46])box(x,.644,-1.31,.08,.43,.33,"darkwood");
+  box(2.71,1.64,-1.55,.31,.52,.06,"larch","y");
+  for(const [x,y] of [[2.64,1.81],[2.78,1.81],[2.71,1.51]])cylinder(x,y,-1.48,.027,.12,"iron","z",12);
+  box(2.30,.98,-.66,.72,.066,.45,"larch","x");box(2.30,.70,-.66,.10,.54,.095,"iron");
  }
  if(o.stove){
   const x=-2.08,z=.64;
@@ -144,16 +188,14 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   for(const y of [1.95,2.8,3.65,4.19])cylinder(pipeX,y,pipeZ,.125,.039,"flashing");
   cylinder(pipeX,top+.036,pipeZ,.18,.048,"iron");if(!cut)box(pipeX,peak-pipeZ*Math.tan(slope)+.05,pipeZ,.44,.045,.45,"flashing","z",slope);
  }
- if(o.wash){
-  partition(1.46,cut?1.13:2.22);
-  box(2.28,F+.045,-.8,1.18,.09,1.25,"tile");cylinder(2.23,F+.10,-.78,.082,.013,"iron");
-  cylinder(2.38,1.62,-1.49,.018,1.65,"stainless", "y",10);cylinder(2.38,2.41,-1.33,.02,.30,"stainless","z",10);cylinder(2.38,2.39,-1.18,.147,.05,"iron");
-  box(2.38,1.31,-1.48,.3,.06,.08,"flashing");cylinder(2.55,1.35,-1.47,.035,.065,"iron","z");
- }
+ // The shower remains in the middle even without the optional partition.
+ box(-.04,F+.037,-.97,1.16,.074,1.16,"tile");cylinder(-.03,F+.081,-.89,.063,.016,"stainless");
+ cylinder(.03,1.62,-1.49,.018,1.65,"stainless","y",10);cylinder(.03,2.41,-1.29,.02,.39,"stainless","z",10);
+ cylinder(.03,2.39,-1.10,.131,.045,"iron");box(.03,1.27,-1.49,.23,.055,.08,"flashing");cylinder(.15,1.28,-1.44,.029,.065,"stainless","z");
  if(o.terrace){
   for(const x of [3.15,4.44])for(const z of [-1.38,1.39])box(x,.18,z,.14,.35,.15,"darkwood");
   for(const z of [-1.47,1.48])box(3.84,.31,z,1.78,.14,.125,"darkwood");
-  for(let i=0;i<14;i++)box(3.09+i*.122,.405,0,.114,.073,3.36,"cedar2","z");
+  for(let i=0;i<14;i++)box(3.09+i*.122,.405,0,.118,.056,3.36,"cedar2","z");
   for(const x of [3.12,3.87,4.64])box(x,.87,-1.52,.083,.9,.083,"cedar");
   for(const y of [.72,1.24])box(3.88,y,-1.52,1.61,.075,.09,"larch");
   for(let i=0;i<2;i++)box(4.78+i*.16,.31-i*.13,.09,.19,.115,.98,"larch","z");
