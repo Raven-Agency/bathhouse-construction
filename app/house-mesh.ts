@@ -40,6 +40,41 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   if(axis!=="y"){for(let i=0;i<uv.count;i++){const u=uv.getX(i),v=uv.getY(i);uv.setXY(i,v*len/2.5+Math.abs(Math.sin(y*63)),u*Math.PI*r/.31)}}
   put(g,x,y,z,m,axis==="z"?Math.PI/2:0,0,axis==="x"?Math.PI/2:0);
  };
+ if(kit.surfaceScope){
+  // A new tenant opts into a room-sample model, not an outer building. Reuse
+  // the existing batched materials, orbit, section switch and query controller.
+  const scope=kit.surfaceScope,o=kit.options;
+  if(scope!=="foundation"){box(0,.27,0,5.3,.24,2.85,"base");if(scope!=="pavilion")box(0,1.88,-1.27,5.1,3.0,.13,scope==="timber"?"darkwood":"grout")}
+  if(scope==="foundation"){
+   box(0,.23,0,5.5,.20,3.22,"darkwood");
+   if(o.stove)box(0,.58,0,4.76,.50,2.59,"base");else{for(const z of [-1.12,1.12])box(0,.61,z,4.8,.56,.34,"base");for(const x of [-2.22,0,2.22])box(x,.61,0,.32,.56,2.28,"base")}
+   if(o.finish){for(const z of [-1.12,1.12])for(let n=0;n<11;n++)box(-2.10+n*.415,.98,z,.402,.20,.235,"brickA");for(const x of [-2.21,2.21])for(let n=0;n<5;n++)box(x,.98,-.84+n*.42,.235,.20,.405,"brickB")}
+   if(o.wash)for(const x of [-1.38,1.38])cylinder(x,.79,.53,.108,.96,"water");
+  }else if(scope==="pavilion"){
+   for(const x of [-2.30,2.30])for(const z of [-1.11,1.11])box(x,1.71,z,.14,2.64,.15,"cedar2");
+   for(const z of [-1.12,1.12])box(0,3.02,z,4.96,.14,.15,"cedar");
+   if(!cut){for(const sign of [-1,1])box(0,3.36,.71*sign,5.34,.09,1.62,"seam","x",sign*.40)}else for(const x of [-2.3,0,2.3])for(const sign of [-1,1])box(x,3.35,.67*sign,.105,.105,1.54,"larch","z",sign*.40);
+   if(o.stove){box(-1.59,.78,-.31,1.08,.75,.73,"brickA");box(-1.59,1.22,-.31,1.15,.095,.79,"iron");box(-1.59,1.51,-.65,1.08,.50,.15,"brickB");for(let j=0;j<7;j++)box(-2.01+j*.147,1.295,-.29,.033,.026,.55,"stainless")}
+   if(o.finish){box(.87,1.12,.05,1.60,.09,.75,"light");for(const z of [-.61,.71]){box(.87,.75,z,1.6,.09,.23,"larch");for(const x of [.25,1.5])box(x,.55,z,.08,.32,.16,"cedar")}for(const x of [.26,1.48])for(const z of [-.23,.33])box(x,.74,z,.09,.72,.10,"cedar")}
+   if(o.wash)for(let q=0;q<8;q++)box(2.31,.68+q*.244,0,.09,.102,2.31,"cedar2");
+  }else
+  if(scope==="mosaic"){
+   if(o.stove)for(let y=0;y<14;y++)for(let x=0;x<24;x++)box(-2.39+x*.207,.53+y*.205,-1.18,.198,.196,.035,o.wash&&y===9?"brickA":Math.abs(y-6-Math.sin(x*.45)*2.8)<.92?"water":(x+y)%5===0?"light":"tile");
+   if(o.finish){for(let y=0;y<6;y++)for(let x=0;x<22;x++)box(-2.20+x*.206,.48+y*.133,.21,.198,.128,.10,o.wash&&y===4?"brickA":"tile");for(let x=0;x<22;x++)for(let z=0;z<6;z++)box(-2.20+x*.206,1.235,.19-z*.205,.198,.10,.197,z===1&&o.wash?"brickA":"tile")}
+  }else if(scope==="timber"){
+   if(o.stove)for(let x=0;x<32;x++)box(-2.42+x*.156,1.89,-1.166,.149,2.90,.075,x%4?"larch":"light","y");
+   for(const [enabled,y,z] of [[o.finish,1.40,-.48],[o.wash,.85,.39]] as const)if(enabled){for(let n=0;n<6;n++)box(0,y,z+n*.096,4.52,.095,.089,"light","x");for(const a of [-1.85,0,1.85])box(a,(y+.40)/2,z+.24,.105,y-.40,.36,"cedar")}
+  }else{
+   if(o.wash)for(let n=0;n<13;n++)for(let y=0;y<7;y++)box(-1.36+n*.215,.56+y*.28,-1.14,.20,.267,.11,(n+y)%3?"tile":"pebble");
+   box(0,1.04,-.10,1.44,1.28,1.12,"iron");box(0,1.07,.465,.94,.71,.036,o.stove?"glass":"flashing");
+   if(o.stove){cylinder(.19,2.53,-.42,.119,1.72,"iron");box(.44,1.03,.51,.06,.26,.067,"stainless")}else for(let i=0;i<10;i++)box(-.59+i*.13,1.05,.51,.039,.93,.062,"stainless");
+   if(o.finish){for(let x=0;x<5;x++)for(let z=0;z<3;z++)put(new T.DodecahedronGeometry(.15,0),-.53+x*.25,1.72+(x%2)*.032,-.45+z*.32,(x+z)%2?"pebble":"charcoal")}
+  }
+  if(!cut&&scope!=="pavilion"&&scope!=="foundation"){box(-2.48,1.85,-.14,.20,3.1,2.63,"base");box(0,1.85,-1.45,5.21,3.1,.20,"base")}
+  if(scope==="foundation"&&!cut)box(0,.54,1.55,5.5,.47,.21,"darkwood");
+  for(const [name,list] of batches){const norms=list.map(g=>g.index?g.toNonIndexed():g);const g=mergeGeometries(norms,false);norms.forEach((v,i)=>{if(v!==list[i])v.dispose();list[i].dispose()});if(g){const mesh=new T.Mesh(g,mat[name]);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh)}}
+  return root;
+ }
  if(kit.wall==="barrel"){
   const o=kit.options,R=1.56,cy=1.83,L=5.75,N=56;
   // Cylindrical staves retain separate thickness and running grain. The

@@ -6,7 +6,7 @@ export const work={
 export type Work=keyof typeof work;
 export const walls={frame:"Каркас",square:"Брус",log:"Бревно",brick:"Кирпичная кладка",barrel:"Круглый корпус"} as const;
 export type Wall=keyof typeof walls;
-export type Kit={rearFlue?:boolean;wall:Wall;module:boolean;options:Record<Work,boolean>};
+export type Kit={surfaceScope?:import("./surface-offers").SurfaceScope;rearFlue?:boolean;wall:Wall;module:boolean;options:Record<Work,boolean>};
 const ids=Object.keys(work) as Work[];
 export function preset(full:boolean,wall:Wall="frame",module=false):Kit{
  const options=Object.fromEntries(ids.map(k=>[k,full&&["finish","stove","terrace","wash","exit","assembly","design"].includes(k)])) as Kit["options"];

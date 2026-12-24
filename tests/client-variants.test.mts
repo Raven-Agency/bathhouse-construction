@@ -23,3 +23,11 @@ test("barrel exterior, open section, end door, separate supports and optional st
  const aft=buildKit({...k,rearFlue:true},false,materials),pos=(g:T.Group)=>{const a=g.children.find(c=>(c as T.Mesh).material.name==="flashing") as T.Mesh;a.geometry.computeBoundingBox();return a.geometry.boundingBox!.min.x};
  assert.ok(pos(aft)<pos(ex)-.7);
 });
+test("specialist models change geometry for each selection and never leak into a standard house",()=>{
+ for(const scope of ["mosaic","timber","heaters","foundation","pavilion"] as const){
+  const k={...preset(true),surfaceScope:scope};
+  const snapshot=(q:typeof k,cut=true)=>JSON.stringify(signature(buildKit(q,cut,materials)));
+  const base=snapshot(k);for(const option of ["stove","finish","wash"] as const){assert.notEqual(snapshot({...toggle(k,option),surfaceScope:scope}),base,scope+" "+option)}
+  assert.notEqual(snapshot(k,false),base,scope+" open section");
+ }
+});

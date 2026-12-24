@@ -90,7 +90,7 @@ export function Estimate({projects,children}:Kids&{projects:Pick<Project,"id"|"n
  </div>
 }
 
-export function Inquiry({projects,company,subject,interior=false}: {projects:Summary[];company?:string;subject?:string;interior?:boolean}){
+export function Inquiry({projects,company,subject,specific,interior=false}: {projects:Summary[];company?:string;subject?:string;specific?:string;interior?:boolean}){
  const [choice,change]=useState<Choice>({mode:"undecided",projectId:"",topic:""});
  const [answers,write]=useState<Answers>({location:"",rooms:"",question:""});
  const [error,warn]=useState(false);
@@ -112,7 +112,8 @@ export function Inquiry({projects,company,subject,interior=false}: {projects:Sum
  function show(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const initial=draft(choice,answers,projects);
-  const base=(initial&&company)?initial.replace("Здравствуйте! Хочу обсудить строительство бани.", "Здравствуйте, "+company+"! "+(subject??"Хочу обсудить строительство бани.")):initial;
+  const prepared=(initial&&company)?initial.replace("Здравствуйте! Хочу обсудить строительство бани.", "Здравствуйте, "+company+"! "+(subject??"Хочу обсудить строительство бани.")):initial;
+  const base=(specific&&prepared)?prepared.replace("Хочу обсудить индивидуальный проект.","Подбираю "+specific+" под свои размеры.").replace("Пока выбираю планировку. Помогите сравнить варианты.","Помогите сравнить варианты.").replace("Пожелания к комнатам:","Размеры и пожелания:").replace("Участок:","Населённый пункт:").replace("Меня интересует проект ","Интересует позиция "):prepared;
   if(!base){warn(true);select.current?.focus();return}
   key.current=base;setMessage(cache.current.get(base)??base);report("");editing.current++;
   openDialog("contact-dialog");
@@ -134,7 +135,7 @@ export function Inquiry({projects,company,subject,interior=false}: {projects:Sum
  const field=(id:keyof Answers,label:string,rows:number)=><label htmlFor={"input-"+id}>{label}<textarea id={"input-"+id} value={answers[id]} onChange={e=>write({...answers,[id]:e.currentTarget.value})} rows={rows} maxLength={id==="location"?180:2000}/></label>
  return <>
   <form className="request-form" onSubmit={show} noValidate>
-   <div className="request-start"><h2 id="request-title">{interior?"Какую парную":"Какую баню"}<br/>вы хотите?</h2>
+   <div className="request-start"><h2 id="request-title">{specific?"Что нужно":interior?"Какую парную":"Какую баню"}<br/>{specific?"подобрать?":"вы хотите?"}</h2>
    <fieldset><legend className="sr">Вариант проекта</legend>
    {modes.map(([id,text])=><label key={id}><input type="radio" name="path" value={id} checked={choice.mode===id} onChange={()=>{update(nextChoice(choice,id));choose("")}}/>{text}</label>)}
    </fieldset></div>
@@ -149,7 +150,7 @@ export function Inquiry({projects,company,subject,interior=false}: {projects:Sum
     </div>}
     {choice.topic&&<div className="topic"><span>{choice.topic}</span><button type="button" className="close" aria-label="Убрать тему" onClick={()=>update({...choice,topic:""})}><span aria-hidden="true"/></button></div>}
     <p className="optional">Заполните только то, что уже знаете.</p>
-    {field("location","Населённый пункт",1)}{field("rooms","Пожелания к комнатам",2)}{field("question","Ваш вопрос",2)}
+    {field("location","Населённый пункт",1)}{field("rooms",specific?"Размеры и пожелания":"Пожелания к комнатам",2)}{field("question","Ваш вопрос",2)}
     <button className="send" type="submit">Составить запрос<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 15 15 3H5M15 3v10"/></svg></button>
     <small>Без регистрации и отправки. Текст можно изменить.</small>
    </div>

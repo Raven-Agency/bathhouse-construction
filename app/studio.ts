@@ -37,10 +37,10 @@ export function makeStudio(host:HTMLElement,canvas:HTMLCanvasElement,context:Web
   // Sales/service choices are still included in the live draft, but do not
   // invalidate geometry, texture uploads or the existing shadow map.
   const o=k.options;
-  const shape=[k.wall,k.module,k.rearFlue??false,c,o.stove,o.terrace,o.finish,o.wash,o.exit,o.foundation,o.water,o.power].join("/");
+  const shape=[k.surfaceScope??"",k.wall,k.module,k.rearFlue??false,c,o.stove,o.terrace,o.finish,o.wash,o.exit,o.foundation,o.water,o.power].join("/");
   if(shape===shown)return;
   release();shown=shape;
-  model=buildKit(k,c,palette.mat);scene.add(model);renderer.shadowMap.needsUpdate=true;target.x=k.options.terrace?.70:0;
+  if(k.surfaceScope)canvas.setAttribute("aria-label","Учебный образец. Стрелки поворачивают, плюс и минус меняют масштаб. Home возвращает исходный ракурс.");model=buildKit(k,c,palette.mat);scene.add(model);renderer.shadowMap.needsUpdate=true;target.x=k.options.terrace?.70:0;
   plane.position.y=k.options.foundation?-.11:k.module?.055:.12;occlusion.position.y=plane.position.y+.004;occlusion.scale.x=k.options.terrace?1:.81;occlusion.position.x=target.x;draw();
  };
  const size=()=>{const {width,height}=host.getBoundingClientRect();if(width&&height){asp=width/height;renderer.setSize(width,height,false);draw()}};

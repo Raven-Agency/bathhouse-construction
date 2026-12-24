@@ -1,11 +1,14 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {surfaces,type SurfaceScope} from "./surface-offers";
+import {SurfaceDrawing} from "./surface-drawing";
 import {Request} from "./controls";
 import {preset,specification,toggle,walls,work,type Kit,type Wall,type Work} from "./config-state";
 import {plan} from "./house-plan";
 import type {Studio} from "./studio";
 
 function Plan({kit}:{kit:Kit}){
+ if(kit.surfaceScope)return <SurfaceDrawing flags={[kit.options.stove,kit.options.finish,kit.options.wash]} kind={kit.surfaceScope} index={(kit.options.stove?1:0)+(kit.options.finish?2:0)+(kit.options.wash?4:0)}/>;
  const o=kit.options,{halfLength:l,halfDepth:s,entry,deckDoor,hall}=plan;
  const x=(v:number)=>145+v*34,z=(v:number)=>87+v*34;
  const partition=(at:number)=>`M${x(at)} ${z(-s)}V${z(hall.z-hall.width/2)}M${x(at)} ${z(hall.z+hall.width/2)}V${z(s)}`;
@@ -54,15 +57,25 @@ function Viewer({kit}:{kit:Kit}){
  },[]);
  return <div className="cf-view">
   <div className="cf-stage">
-   <div ref={frame} className="cf-canvas" role="group" aria-label="Интерактивная модель бани"/>
+   <div ref={frame} className="cf-canvas" role="group" aria-label={kit.surfaceScope?"Интерактивный учебный образец":"Интерактивная модель бани"}/>
    {status!=="ready"&&<Plan kit={kit}/>}
-   {status==="ready"?<div className="cf-views" role="group" aria-label="Вид модели">{([["Разрез",true],["Фасад",false]] as const).map(([label,value])=><button type="button" key={label} aria-pressed={cut===value} onClick={()=>setCut(value)}>{label}</button>)}</div>:
+   {status==="ready"?<div className="cf-views" role="group" aria-label="Вид модели">{([["Разрез",true],["Фасад",false]] as const).map(([label,value])=><button type="button" key={label} aria-pressed={cut===value} onClick={()=>setCut(value)}>{kit.surfaceScope?(value?"Образец":"Основа"):label}</button>)}</div>:
     <p className="cf-state" role="status">{status==="loading"?"Загружается модель…":"Показан план сверху: 3D недоступно в этом браузере."}</p>}
   </div>
  </div>;
 }
-export function Configurator({wall="frame",modular=false,direction,rearFlue=false,interior=false}:{wall?:Wall;modular?:boolean;direction?:string;rearFlue?:boolean;interior?:boolean}={}){
- const [kit,set]=useState<Kit>(()=>{const v={...preset(true,wall,modular),rearFlue};if(interior){v.options.terrace=false;v.options.exit=false;v.options.foundation=false;v.options.assembly=false}return v});
+export function Configurator({surfaceScope,wall="frame",modular=false,direction,rearFlue=false,interior=false}:{wall?:Wall;modular?:boolean;direction?:string;rearFlue?:boolean;interior?:boolean;surfaceScope?:SurfaceScope}={}){
+ const [kit,set]=useState<Kit>(()=>{const v={...preset(true,wall,modular),rearFlue,surfaceScope};if(interior){v.options.terrace=false;v.options.exit=false;v.options.foundation=false;v.options.assembly=false}return v});
+ if(surfaceScope){
+  const copy=surfaces[surfaceScope];const ids=["stove","finish","wash"] as const;
+  const selected=ids.map((k,i)=>kit.options[k]?copy.opts[i]:null).filter(Boolean);
+  return <section id="cutaway" aria-labelledby="cf-title"><div className="width cf-wrap">
+   <h2 id="cf-title">{copy.title}</h2><div className="cf-desk"><Viewer kit={kit}/><div className="cf-panel">
+    <fieldset><legend>Что показать на образце</legend><div className="cf-options">{ids.map((k,i)=><label className="cf-option" key={k}><input type="checkbox" checked={kit.options[k]} onChange={()=>set(v=>toggle(v,k))}/><span>{copy.opts[i]}</span></label>)}</div></fieldset>
+    <details className="cf-extra"><summary>Как читать образец<i aria-hidden="true"/></summary>{copy.notes.map(n=><p className="cf-supply" key={n}>{n}</p>)}</details>
+    <Request className="honey cf-cta" mode="custom" topic={"Хочу обсудить "+copy.subject+". Выбор на учебной схеме: "+(selected.join("; ")||"без отмеченных опций")+". Уточните совместимость, состав и цену."}>Обсудить выбор</Request>
+   </div></div><p className="disclosure cf-note">Учебный образец, не чертёж товара, не схема монтажа и не предложение строительства.</p></div></section>;
+ }
  const interiorLabels:Partial<Record<Work,string>>={finish:"Отделка и полки",stove:"Печь и подключение",wash:"Моечная рядом с парной",design:"Проект парной",delivery:"Доставка оборудования",water:"Точки воды и слива",power:"Подключение оборудования"};
  const opt=(id:Work)=>{
   const blocked=id==="exit"&&!kit.options.terrace;
