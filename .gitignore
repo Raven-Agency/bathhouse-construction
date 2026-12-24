@@ -12,3 +12,11 @@ next-env.d.ts
 /TEMPLATE_MANIFEST.json
 /audit/
 *.zip
+
+/CLIENT_OUTREACH.html
+/CLIENT_SOURCE_REPORT.md
+/CLIENT_REGISTER.*
+/private/
+/clients/*/source/
+/clients/*/ledger.json
+/node_modules

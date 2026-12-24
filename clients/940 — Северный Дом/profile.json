@@ -1,0 +1,81 @@
+{
+  "brand": "Северный Дом",
+  "head": [
+    "От эскиза",
+    "к бане на даче"
+  ],
+  "tag": "Бани и сауны для участка",
+  "scope": "Бани и сауны для участка",
+  "intro": "Решите, сколько места отвести парной и комнате отдыха. Эти параметры удобнее обсудить вместе со своим эскизом.",
+  "question": "Какая планировка бани подойдёт к моему дачному участку и что можно изменить в эскизе?",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Карточка на карте",
+      "https://yandex.kz/maps/ru/org/severny_dom/149613802724/?lang=ru"
+    ],
+    [
+      "Сайт компании",
+      "https://xn----ctbhbb8bnnf.xn--p1ai/"
+    ]
+  ],
+  "address": "Казань, улица Мазита Гафури, 50, корпус 2, офис 109",
+  "services": [
+    [
+      "Банные постройки на участке",
+      "Компания указала строительство бань и саун. Отправной точкой обсуждения может стать план участка."
+    ]
+  ],
+  "faq": [
+    [
+      "Нужно ли принести готовый чертёж?",
+      "Для первого разговора можно подготовить свой эскиз и список помещений; возможность реализации уточняется отдельно."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#040b04",
+    "--ink": "#0b150b",
+    "--cream": "#eaf8e9",
+    "--sheet": "#e6f4e5",
+    "--heading": "#ecfbec",
+    "--pale": "#c5dfc4",
+    "--muted": "#d0dfd0",
+    "--honey": "#a2d9a1",
+    "--line": "#cedccd",
+    "--graphite": "#648663",
+    "--warm": "#95cb94",
+    "--shade": "#010601",
+    "--pinfill": "#c8eec7",
+    "--focus": "#b0e7af",
+    "--focus-light": "#375737",
+    "--light-dim": "#4c624b",
+    "--green": "#354b35",
+    "--plan-base": "#deecdd",
+    "--plan-outline": "#829a82",
+    "--plan-walls": "#1f331f",
+    "--plan-doors": "#597a58",
+    "--plan-label": "#1d321d",
+    "--control-light": "#c8edc6",
+    "--control-deep": "#93c992",
+    "--light-copy": "#3b513b",
+    "--estimate-base": "#f7fff7",
+    "--testimonial-paper": "#d5e4d5",
+    "--negative": "#721e07",
+    "--copy": "#ecfbec",
+    "--inverse": "#0b150b",
+    "--accent": "#a2d9a1",
+    "--action": "#a2d9a1",
+    "--hairline": "#cedccd"
+  },
+  "logo": "/client-art/b940/mark.png",
+  "variants": [],
+  "stages": [],
+  "markSize": [
+    723,
+    157
+  ],
+  "symbolOnly": false,
+  "markGround": false
+}

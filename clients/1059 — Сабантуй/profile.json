@@ -1,0 +1,81 @@
+{
+  "brand": "Сабантуй",
+  "head": [
+    "Каркасная",
+    "линейка бань"
+  ],
+  "tag": "Каркасные бани",
+  "scope": "Каркасные бани",
+  "intro": "Для точки в Куюках показано каркасное направление производителя, не модель бани-бочки.",
+  "question": "Хочу уточнить через точку в Куюках параметры каркасной модели.",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Карточка на карте",
+      "https://2gis.ru/kazan/firm/70000001117545169"
+    ],
+    [
+      "Сайт компании",
+      "https://xn--80aaaabbc9de2agg5bsp9c2h.xn--p1ai/gde-kupit/"
+    ]
+  ],
+  "address": "д. Куюки, Пестречинский район",
+  "services": [
+    [
+      "Каркасные бани производителя",
+      "Хочу уточнить через точку в Куюках параметры каркасной модели."
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Каркасные бани. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#050c08",
+    "--ink": "#101a10",
+    "--cream": "#f4f4e9",
+    "--sheet": "#f1f0e2",
+    "--heading": "#f7f8e9",
+    "--pale": "#dfdfbb",
+    "--muted": "#d9ddd0",
+    "--honey": "#ead24d",
+    "--line": "#d9ddc9",
+    "--graphite": "#64755c",
+    "--warm": "#c6ba55",
+    "--shade": "#050805",
+    "--pinfill": "#e9e3b0",
+    "--focus": "#ffe400",
+    "--copy": "#f7f8e9",
+    "--inverse": "#101a10",
+    "--accent": "#ead24d",
+    "--action": "#ead24d",
+    "--hairline": "#d9ddc9",
+    "--focus-light": "#145c26",
+    "--light-dim": "#52614e",
+    "--green": "#315540",
+    "--plan-base": "#e9e8d5",
+    "--plan-outline": "#8d966f",
+    "--plan-walls": "#263628",
+    "--plan-doors": "#737135",
+    "--plan-label": "#273429",
+    "--control-light": "#f1e68e",
+    "--control-deep": "#d9be4e",
+    "--light-copy": "#435243",
+    "--estimate-base": "#fcfcf1",
+    "--testimonial-paper": "#e4e6d5",
+    "--negative": "#721e07"
+  },
+  "logo": "/client-art/sabantuy/mark.png",
+  "variants": [
+    "frame"
+  ],
+  "stages": [],
+  "markSize": [
+    588,
+    160
+  ]
+}

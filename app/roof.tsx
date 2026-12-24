@@ -11,7 +11,7 @@ const bootstrap = '(function(){var e=document.getElementById("threshold"),h=docu
 'e.querySelector(".continue").onclick=exit;e.querySelector(".reload").onclick=function(){location.reload()}})();';
 
 const roof="M8 80L33 65V45H48V56L89 32L168 80M33 65L48 56";
-export function ReadyScreen(){
+export function ReadyScreen({brand}:{brand?:string}={}){
  return <>
   <div id="threshold" suppressHydrationWarning role="status" aria-live="polite">
    <svg viewBox="0 0 176 91" fill="none" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
@@ -19,13 +19,13 @@ export function ReadyScreen(){
     <path d={roof} stroke="#594d40"/>
     <path className="trace" pathLength="1" d={roof} stroke="currentColor"/>
    </svg>
-   <span className="sr">Подготавливаем страницу</span>
+   <span className="sr">{brand?"Подготавливаем страницу: "+brand:"Подготавливаем страницу"}</span>
    <div className="recovery">
     <p>Не удалось загрузить часть страницы.</p>
     <button className="reload" type="button">Повторить</button><button className="continue" type="button">Открыть без ожидания</button>
    </div>
   </div>
-  <script dangerouslySetInnerHTML={{__html:bootstrap}}/>
+  <script dangerouslySetInnerHTML={{__html:brand?bootstrap.replace("Первый пар АБЯ ₽","АБЯ ₽"):bootstrap}}/>
  </>;
 }
 

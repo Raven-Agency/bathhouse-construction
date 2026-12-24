@@ -1,0 +1,83 @@
+{
+  "brand": "Строим бани",
+  "head": [
+    "Каркасные",
+    "бани под ключ"
+  ],
+  "tag": "Каркасные бани под ключ",
+  "scope": "Каркасные бани под ключ",
+  "intro": "Сравните варианты каркасных стен и подготовьте вопросы к выставочной площадке на Аграрной.",
+  "question": "Какая конструкция стены подходит для моего режима использования?",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Сайт компании",
+      "https://xn--80abucricpik.xn--p1ai/"
+    ],
+    [
+      "Карточка на карте",
+      "https://2gis.ru/kazan/firm/70000001059962314"
+    ]
+  ],
+  "address": "Казань, Аграрная улица, 2",
+  "services": [
+    [
+      "Строительство каркасных бань",
+      "Какая конструкция стены подходит для моего режима использования?"
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Каркасные бани под ключ. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#040b03",
+    "--ink": "#0b150a",
+    "--cream": "#eaf8e9",
+    "--sheet": "#e6f4e5",
+    "--heading": "#edfbeb",
+    "--pale": "#c6dfc4",
+    "--muted": "#d1dfd0",
+    "--honey": "#fdb3a7",
+    "--line": "#cedccd",
+    "--graphite": "#9f6d65",
+    "--warm": "#f1a397",
+    "--shade": "#010601",
+    "--pinfill": "#fed7d1",
+    "--focus": "#ffc7be",
+    "--focus-light": "#6d4039",
+    "--light-dim": "#4c624a",
+    "--green": "#364b34",
+    "--plan-base": "#deecdd",
+    "--plan-outline": "#839a81",
+    "--plan-walls": "#20331e",
+    "--plan-doors": "#92625a",
+    "--plan-label": "#1e321d",
+    "--control-light": "#fed7d0",
+    "--control-deep": "#efa195",
+    "--light-copy": "#3c513a",
+    "--estimate-base": "#f7fff7",
+    "--testimonial-paper": "#d6e3d4",
+    "--negative": "#721e07",
+    "--copy": "#edfbeb",
+    "--inverse": "#0b150a",
+    "--accent": "#fdb3a7",
+    "--action": "#fdb3a7",
+    "--hairline": "#cedccd"
+  },
+  "logo": "/client-art/b1045/mark.png",
+  "variants": [
+    "frame"
+  ],
+  "stages": [],
+  "markSize": [
+    457,
+    420
+  ],
+  "symbolOnly": false,
+  "markGround": false
+}

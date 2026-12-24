@@ -1,0 +1,83 @@
+{
+  "brand": "Лес Казань",
+  "head": [
+    "Каркасные",
+    "бани для участка"
+  ],
+  "tag": "Строительство каркасных бань",
+  "scope": "Строительство каркасных бань",
+  "intro": "Обсудите постройку на площадке по адресу Журналистов, 62, корпус 13.",
+  "question": "Хочу обсудить каркасную баню на площадке Журналистов, 62, корпус 13.",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Сайт компании",
+      "https://leskazan.ru/"
+    ],
+    [
+      "Карточка на карте",
+      "https://yandex.com/maps/org/les_kazan/17547994665/"
+    ]
+  ],
+  "address": "Казань, улица Журналистов, 62, корпус 13",
+  "services": [
+    [
+      "Строительство каркасных бань",
+      "Хочу обсудить каркасную баню на площадке Журналистов, 62, корпус 13."
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Строительство каркасных бань. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#040b04",
+    "--ink": "#0b150b",
+    "--cream": "#eaf8e9",
+    "--sheet": "#e6f4e5",
+    "--heading": "#ecfbec",
+    "--pale": "#c5dfc4",
+    "--muted": "#d1dfd0",
+    "--honey": "#a5d89f",
+    "--line": "#cedccd",
+    "--graphite": "#658662",
+    "--warm": "#97ca91",
+    "--shade": "#010601",
+    "--pinfill": "#caedc5",
+    "--focus": "#b3e7ad",
+    "--focus-light": "#395735",
+    "--light-dim": "#4c624b",
+    "--green": "#354b35",
+    "--plan-base": "#deecdd",
+    "--plan-outline": "#839a82",
+    "--plan-walls": "#1f331f",
+    "--plan-doors": "#5a7a57",
+    "--plan-label": "#1e321d",
+    "--control-light": "#c9edc5",
+    "--control-deep": "#96c890",
+    "--light-copy": "#3b513b",
+    "--estimate-base": "#f7fff7",
+    "--testimonial-paper": "#d5e4d5",
+    "--negative": "#721e07",
+    "--copy": "#ecfbec",
+    "--inverse": "#0b150b",
+    "--accent": "#a5d89f",
+    "--action": "#a5d89f",
+    "--hairline": "#cedccd"
+  },
+  "logo": "/client-art/b937/mark.png",
+  "variants": [
+    "frame"
+  ],
+  "stages": [],
+  "markSize": [
+    676,
+    420
+  ],
+  "symbolOnly": false,
+  "markGround": false
+}

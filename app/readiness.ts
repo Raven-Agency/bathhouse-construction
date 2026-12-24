@@ -140,7 +140,7 @@ export function prepare(abort:AbortSignal, ready:()=>void, recheck:()=>void){
   status("fonts","loading");
   const faces=[document.querySelector("#masthead .tagline")!,document.getElementById("cf-title")!]
    .map(el=>getComputedStyle(el).fontFamily.split(",")[0]);
-  const glyphs="Первый пар АБЯ 2026 m² ₽";
+  const glyphs=(document.querySelector<HTMLElement>("[data-client-name]")?.dataset.clientName||document.querySelector<HTMLImageElement>("#masthead .mark img[alt]")?.alt||"")+" АБЯ 2026 m² ₽";
   const typeTask=(async()=>{
    if(!document.fonts){status("fonts","fallback_ready");return}
    const expected=faces.map(f=>"400 20px "+f);

@@ -90,7 +90,7 @@ export function Estimate({projects,children}:Kids&{projects:Pick<Project,"id"|"n
  </div>
 }
 
-export function Inquiry({projects}: {projects:Summary[]}){
+export function Inquiry({projects,company,subject,interior=false}: {projects:Summary[];company?:string;subject?:string;interior?:boolean}){
  const [choice,change]=useState<Choice>({mode:"undecided",projectId:"",topic:""});
  const [answers,write]=useState<Answers>({location:"",rooms:"",question:""});
  const [error,warn]=useState(false);
@@ -111,7 +111,8 @@ export function Inquiry({projects}: {projects:Summary[]}){
  },[]);
  function show(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
-  const base=draft(choice,answers,projects);
+  const initial=draft(choice,answers,projects);
+  const base=(initial&&company)?initial.replace("Здравствуйте! Хочу обсудить строительство бани.", "Здравствуйте, "+company+"! "+(subject??"Хочу обсудить строительство бани.")):initial;
   if(!base){warn(true);select.current?.focus();return}
   key.current=base;setMessage(cache.current.get(base)??base);report("");editing.current++;
   openDialog("contact-dialog");
@@ -133,7 +134,7 @@ export function Inquiry({projects}: {projects:Summary[]}){
  const field=(id:keyof Answers,label:string,rows:number)=><label htmlFor={"input-"+id}>{label}<textarea id={"input-"+id} value={answers[id]} onChange={e=>write({...answers,[id]:e.currentTarget.value})} rows={rows} maxLength={id==="location"?180:2000}/></label>
  return <>
   <form className="request-form" onSubmit={show} noValidate>
-   <div className="request-start"><h2 id="request-title">Какую баню<br/>вы хотите?</h2>
+   <div className="request-start"><h2 id="request-title">{interior?"Какую парную":"Какую баню"}<br/>вы хотите?</h2>
    <fieldset><legend className="sr">Вариант проекта</legend>
    {modes.map(([id,text])=><label key={id}><input type="radio" name="path" value={id} checked={choice.mode===id} onChange={()=>{update(nextChoice(choice,id));choose("")}}/>{text}</label>)}
    </fieldset></div>

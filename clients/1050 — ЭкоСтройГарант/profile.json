@@ -1,0 +1,81 @@
+{
+  "brand": "ЭкоСтройГарант",
+  "head": [
+    "От участка",
+    "к проекту бани"
+  ],
+  "tag": "Строительство бань",
+  "scope": "Строительство бань",
+  "intro": "Уточните параметры отдельной постройки. Каталожные цены жилых домов сюда не перенесены.",
+  "question": "Хочу обсудить отдельную баню, не жилой дом. Какие параметры участка нужны?",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Карточка на карте",
+      "https://2gis.ru/kazan/firm/70000001032386711"
+    ],
+    [
+      "Сайт компании",
+      "https://ecostroygarant.ru/about/"
+    ]
+  ],
+  "address": "",
+  "services": [
+    [
+      "Строительство бань",
+      "Хочу обсудить отдельную баню, не жилой дом. Какие параметры участка нужны?"
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Строительство бань. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#030b04",
+    "--ink": "#0a150c",
+    "--cream": "#e8f8ea",
+    "--sheet": "#e5f5e6",
+    "--heading": "#ebfbed",
+    "--pale": "#c3dfc6",
+    "--muted": "#cfdfd1",
+    "--honey": "#9ddaa6",
+    "--line": "#cddccf",
+    "--graphite": "#618666",
+    "--warm": "#8fcb98",
+    "--shade": "#010602",
+    "--pinfill": "#c5eeca",
+    "--focus": "#abe8b4",
+    "--focus-light": "#34583a",
+    "--light-dim": "#4a624d",
+    "--green": "#334b37",
+    "--plan-base": "#ddecde",
+    "--plan-outline": "#809b84",
+    "--plan-walls": "#1d3421",
+    "--plan-doors": "#557b5b",
+    "--plan-label": "#1b321f",
+    "--control-light": "#c4eeca",
+    "--control-deep": "#8eca97",
+    "--light-copy": "#39513d",
+    "--estimate-base": "#f7fff8",
+    "--testimonial-paper": "#d4e4d6",
+    "--negative": "#721e07",
+    "--copy": "#ebfbed",
+    "--inverse": "#0a150c",
+    "--accent": "#9ddaa6",
+    "--action": "#9ddaa6",
+    "--hairline": "#cddccf"
+  },
+  "logo": "/client-art/b1050/mark.png",
+  "variants": [],
+  "stages": [],
+  "markSize": [
+    83,
+    83
+  ],
+  "symbolOnly": true,
+  "markGround": false
+}

@@ -1,0 +1,83 @@
+{
+  "brand": "Каркас Тайги",
+  "head": [
+    "Модульная",
+    "баня для дачи"
+  ],
+  "tag": "Модульные бани",
+  "scope": "Модульные бани",
+  "intro": "Посмотрите, какие помещения войдут в модуль и как обеспечить подъезд к участку.",
+  "question": "Хочу подобрать банный модуль и проверить условия подъезда.",
+  "wall": "frame",
+  "modular": true,
+  "links": [
+    [
+      "Карточка на карте",
+      "https://2gis.ru/kazan/firm/70000001090185922"
+    ],
+    [
+      "Сайт компании",
+      "https://xn----7sbabp4afdb3dnn.xn--p1ai/"
+    ]
+  ],
+  "address": "Казань, Мостовая улица, 31",
+  "services": [
+    [
+      "Модульные бани",
+      "Хочу подобрать банный модуль и проверить условия подъезда."
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Модульные бани. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#050b02",
+    "--ink": "#0e1408",
+    "--cream": "#edf7e6",
+    "--sheet": "#eaf3e2",
+    "--heading": "#f0fae9",
+    "--pale": "#ccddbf",
+    "--muted": "#d4decd",
+    "--honey": "#f4bb87",
+    "--line": "#d2dbca",
+    "--graphite": "#977352",
+    "--warm": "#e6ad79",
+    "--shade": "#020601",
+    "--pinfill": "#fedabb",
+    "--focus": "#fecb9d",
+    "--focus-light": "#674626",
+    "--light-dim": "#526046",
+    "--green": "#3b4930",
+    "--plan-base": "#e2ebda",
+    "--plan-outline": "#89997c",
+    "--plan-walls": "#25321a",
+    "--plan-doors": "#8b6847",
+    "--plan-label": "#243118",
+    "--control-light": "#ffd9b8",
+    "--control-deep": "#e4ac77",
+    "--light-copy": "#415036",
+    "--estimate-base": "#f8fff4",
+    "--testimonial-paper": "#d9e3d2",
+    "--negative": "#721e07",
+    "--copy": "#f0fae9",
+    "--inverse": "#0e1408",
+    "--accent": "#f4bb87",
+    "--action": "#f4bb87",
+    "--hairline": "#d2dbca"
+  },
+  "logo": "/client-art/b1052/mark.png",
+  "variants": [
+    "module"
+  ],
+  "stages": [],
+  "markSize": [
+    760,
+    310
+  ],
+  "symbolOnly": false,
+  "markGround": true
+}

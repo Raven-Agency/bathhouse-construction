@@ -37,7 +37,7 @@ export function makeStudio(host:HTMLElement,canvas:HTMLCanvasElement,context:Web
   // Sales/service choices are still included in the live draft, but do not
   // invalidate geometry, texture uploads or the existing shadow map.
   const o=k.options;
-  const shape=[k.wall,k.module,c,o.stove,o.terrace,o.finish,o.wash,o.exit,o.foundation,o.water,o.power].join("/");
+  const shape=[k.wall,k.module,k.rearFlue??false,c,o.stove,o.terrace,o.finish,o.wash,o.exit,o.foundation,o.water,o.power].join("/");
   if(shape===shown)return;
   release();shown=shape;
   model=buildKit(k,c,palette.mat);scene.add(model);renderer.shadowMap.needsUpdate=true;target.x=k.options.terrace?.70:0;

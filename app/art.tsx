@@ -1,15 +1,16 @@
+import type {PublicProfile} from "./profile-type";
 import {getImageProps} from "next/image";
 import type {ReactNode} from "react";
 import assets from "./artwork.json";
 import {type PlanStyle,type Project, signature,projectLabel} from "./content";
 const artwork:Record<string,{w:number;h:number;v:number[]}>=assets;
 
-export function Art({art,id,className="",sizes="40vw",alt="",eager=false,main=false}:{
- art:string;id:string;className?:string;sizes?:string;alt?:string;eager?:boolean;main?:boolean;
+export function Art({art,id,className="",sizes="40vw",alt="",eager=false,main=false,sourceDir="/assets"}:{
+ art:string;id:string;className?:string;sizes?:string;alt?:string;eager?:boolean;main?:boolean;sourceDir?:string;
 }){
  const meta=artwork[art];
  if(!meta)throw Error("Отсутствует подготовленный материал: "+art);
- const url=(width:number)=>"/assets/"+art+(width===meta.w?"":"-"+width)+".webp";
+ const url=(width:number)=>sourceDir+"/"+art+(width===meta.w?"":"-"+width)+".webp";
  const {props}=getImageProps({unoptimized:true,src:url(meta.w),alt,width:meta.w,height:meta.h,loading:eager?"eager":"lazy",fetchPriority:main||id==="title"?"high":eager?"auto":"low",draggable:false});
  return <span data-layer={id} className={"layer "+className}>
   <span data-object={art} className="art-object">
@@ -39,13 +40,13 @@ export function Icon({name}: {name:string}){
  const shape=icons[name]??icons.plan;
  return <svg className="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">{shape}</svg>
 }
-export function Mark({small=false}:{small?:boolean}){
+export function Mark({small=false,profile}:{small?:boolean;profile?:PublicProfile}){
  return <a className="mark" href="#opening">
- <Art art="brand" id={small?"footer-mark":"brand"} sizes={small?"130px":"(max-width:760px) 118px, 13vw"} eager={!small} alt={signature.name}/>
- {!small&&<span className="tagline">{signature.tagline}</span>}<span className="sr">В начало страницы</span>
+ {profile?<span className={"layer client-sign"+(profile.symbolOnly?" client-symbol":"")+(profile.markGround?" client-mark-plate":"")} data-layer={small?"footer-mark":"brand"}>{profile.logo?<><img src={profile.logo} alt={profile.symbolOnly?"":profile.brand} width={profile.markSize?.[0]??190} height={profile.markSize?.[1]??76}/>{profile.symbolOnly&&<span>{profile.brand}</span>}</>:profile.wordmark?<span className={"client-wordmark "+profile.wordmark.style}>{profile.wordmark.text}{profile.wordmark.highlight&&<b style={{color:profile.wordmark.accent}}>{profile.wordmark.highlight}</b>}</span>:<span>{profile.brand}</span>}</span>:<Art art="brand" id={small?"footer-mark":"brand"} sizes={small?"130px":"(max-width:760px) 118px, 13vw"} eager={!small} alt={signature.name}/>}
+ {!small&&<span className="tagline">{profile?.tag??signature.tagline}</span>}<span className="sr">В начало страницы</span>
  </a>
 }
-export function Scene({hero=false,p,slug}: {hero?:boolean;p:Project;slug:string}){
+export function Scene({hero=false,p,slug,masonry=false,barrel=false}: {hero?:boolean;p:Project;slug:string;masonry?:boolean;barrel?:boolean}){
  const principal=p.art==="house";
  const bg=principal?"sky":p.art+"-bg";
  const sz=hero?"(max-width: 760px) 100vw, 72vw":"(max-width:760px) 100vw, 48vw";
@@ -58,9 +59,9 @@ export function Scene({hero=false,p,slug}: {hero?:boolean;p:Project;slug:string}
    {principal&&<><Art art="deck-clean" id={id("deck")} className="deck" eager={hero} sizes={hero?"(max-width:760px) 118vw, 95vw":sz}/>
    <Art art="deck-light" id={id("reflection")} className="deck bounce" eager={hero} sizes={hero?"(max-width:760px) 118vw, 95vw":sz}/>
    <span className="wall-contact" data-layer={id("occlusion")}/></>}
-   {principal&&hero&&<span className="flue" aria-hidden="true"><i/><i/><i/><i/></span>}
-   <Art art={p.art} id={id("house")} className="house" main={hero} eager={hero} sizes={sz} alt={"Иллюстрация фасада бани "+projectLabel(p)}/>
-   {principal&&hero&&<span className="glazing" aria-hidden="true"><span className="sky-echo"/></span>}
+   {principal&&hero&&!barrel&&<span className="flue" aria-hidden="true"><i/><i/><i/><i/></span>}
+   <Art sourceDir={masonry&&principal?"/shared-variants/masonry-v1":barrel&&principal?"/shared-variants/barrel-v1":"/assets"} art={p.art} id={id("house")} className="house" main={hero} eager={hero} sizes={sz} alt={p.conceptArt?"Учебная иллюстрация фасада, не изображение проекта "+projectLabel(p):"Иллюстрация фасада бани "+projectLabel(p)}/>
+   {principal&&hero&&!barrel&&<span className="glazing" aria-hidden="true"><span className="sky-echo"/></span>}
    {hero&&<span className="chairs" data-group="terrace-seating">
     <Art art="chair-a" id={id("chair-a")} className="chair-a" eager sizes="(max-width:760px) 8vw, 6vw"/>
     <Art art="table-lamp" id={id("table")} className="lamp" eager sizes="(max-width:760px) 4vw, 3vw"/>
@@ -101,9 +102,10 @@ const schemes: Record<PlanStyle,{walls:string;doors:string;labels:[number,number
   labels:[[75,85,"Парная"],[180,85,"Моечная"],[290,49,"Комната"],[290,66,"отдыха"],[333,141,"Тамбур"]]
  }
 };
-export function FloorPlan({p,id}:{p:Project;id:string}){
- const s=schemes[p.plan];
- return <svg data-layer={id} className="floor-plan" viewBox="0 0 400 240" role="img" aria-label={"Условная планировка «"+p.name+"». "+p.rooms}>
+export function FloorPlan({p,id,barrel=false,sections=2}:{p:Project;id:string;barrel?:boolean;sections?:number}){
+ const entry="M346 122h29a29 29 0 0 0-29-29", partitions=sections===3?[135,234]:sections===2?[192]:[];
+ const s=barrel?{walls:"M346 93V53H37v109h309v-40"+partitions.map(x=>"M"+x+" 53v40m0 29v40").join(""),doors:entry+partitions.map(x=>"M"+x+" 122h29a29 29 0 0 0-29-29").join(""),deck:"M348 55h37v105h-37",labels:(sections===1?[[175,105,"Парная"]]:sections===2?[[111,105,"Парная"],[264,105,"Предбанник"]]:[[85,105,"Парная"],[181,105,"Моечная"],[287,105,"Предбанник"]]) as [number,number,string][]}:schemes[p.plan];
+ return <svg data-layer={id} className="floor-plan" viewBox="0 0 400 240" role="img" aria-label={p.conceptArt?"Учебная схема для обсуждения. Не план реального объекта.":"Условная планировка «"+p.name+"». "+p.rooms}>
   <path d={s.deck??"M20 166v61h360v-61"} fill="var(--plan-base)" stroke="var(--plan-outline)" strokeWidth="1.5"/>
   <path className="walls" pathLength="1" d={s.walls} fill="none" stroke="var(--plan-walls)" strokeWidth="4.3" strokeLinecap="square"/>
   <path className="swing-all" d={s.doors} fill="none" stroke="var(--plan-doors)" strokeWidth="1.35"/>

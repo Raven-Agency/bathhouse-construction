@@ -10,7 +10,7 @@ export function surfaces(render:()=>void){
  const wood=tex("larch"),grain=tex("larch-grain",false),metal=tex("zinc"),stone=tex("mineral");
  const surface=(color:string,map:T.Texture|null=null,roughness=.78,metalness=0)=>new T.MeshStandardMaterial({color,map,roughness,metalness,side:T.DoubleSide});
  const mat={cedar:surface("#987e63",wood,.84),cedar2:surface("#a3886e",wood,.83),larch:surface("#d7c6ae",wood,.76),light:surface("#eee0c7",wood,.78),darkwood:surface("#665748",wood,.87),end:surface("#af9273",wood,.87),base:surface("#817d75",stone,.96),
-  seam:surface("#444b4c",metal,.65,.25),flashing:surface("#5e676a",metal,.54,.32),iron:surface("#2f3334",metal,.57,.29),stainless:surface("#bbc0bc",metal,.39,.45),
+  brickA:surface("#985f48",stone,.96),brickB:surface("#81523e",stone,.96),seam:surface("#444b4c",metal,.65,.25),flashing:surface("#5e676a",metal,.54,.32),iron:surface("#2f3334",metal,.57,.29),stainless:surface("#bbc0bc",metal,.39,.45),
   water:surface("#517b86",null,.5,.18),charcoal:surface("#494943",stone,.99),pebble:surface("#727068",stone,.91),tile:surface("#c5bdb0",stone,.82),grout:surface("#938b7f",stone,.92),glass:surface("#97a6a6",null,.31,.16),rubber:surface("#292e2c"),ember:surface("#895233")};
  for(const m of [mat.cedar,mat.cedar2,mat.larch,mat.light,mat.darkwood,mat.end]){m.bumpMap=grain;m.bumpScale=.007;m.roughnessMap=grain}
  mat.glass.transparent=true;mat.glass.opacity=.35;mat.glass.depthWrite=false;
@@ -40,11 +40,48 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
   if(axis!=="y"){for(let i=0;i<uv.count;i++){const u=uv.getX(i),v=uv.getY(i);uv.setXY(i,v*len/2.5+Math.abs(Math.sin(y*63)),u*Math.PI*r/.31)}}
   put(g,x,y,z,m,axis==="z"?Math.PI/2:0,0,axis==="x"?Math.PI/2:0);
  };
+ if(kit.wall==="barrel"){
+  const o=kit.options,R=1.56,cy=1.83,L=5.75,N=56;
+  // Cylindrical staves retain separate thickness and running grain. The
+  // cutaway removes the facing segment only; cameras and event flow are shared.
+  for(let n=0;n<N;n++){
+   const a=2*Math.PI*n/N, cs=Math.cos(a),sn=Math.sin(a);
+   if(cut && sn>-.13 && cs>-.65)continue;
+   box(0,cy+R*cs,R*sn,L,.086,R*2*Math.PI/N+.004,n%4?"cedar":"cedar2","x",a);
+  }
+  for(const x of [-2.46,-1.05,1.05,2.46]){
+   const arc=(cut?Math.PI*.98:Math.PI*2);
+   const g=new T.TorusGeometry(R+.054,.027,6,56,arc);
+   g.rotateX(Math.PI*.5);g.rotateZ(Math.PI*.5);put(g,x,cy,0,"iron",0,0,0);
+  }
+  for(const x of [-2.82,2.82]){
+    // Vertical end boards trimmed to the circular shell, with a true cutout
+    // for the entrance in the front end and no board covering the glass.
+    const door=x>0;
+    for(let n=0;n<26;n++){
+      const z=-R+(n+.5)*2*R/26,ch=Math.sqrt(Math.max(0,R*R-z*z)),lo=cy-ch,hi=cy+ch;
+      const seg=(b:number,t:number)=>{if(t>b+.01)box(x,(b+t)/2,z,.085,t-b,(2*R/26)-.005,"cedar2","y")};
+      if(door&&Math.abs(z)<.43){seg(lo,.62);seg(2.46,hi)}else if(cut&&x>0){seg(lo,Math.min(hi,.81))}else seg(lo,hi);
+    }
+    if(door&&!cut){box(x+.054,1.53,0,.048,1.82,.81,"glass");for(const z of [-.435,.435])box(x+.056,1.55,z,.10,1.87,.053,"larch");for(const y of [.64,2.46])box(x+.055,y,0,.10,.062,.91,"larch");box(x+.1,1.45,.31,.06,.23,.022,"iron")}
+  }
+  for(const x of [-2.0,1.88]){box(x,.17,0,.42,.32,2.55,"darkwood");for(const z of [-.85,.85])box(x,.34,z,.42,.37,.45,"cedar2")}
+  for(let n=0;n<13;n++)box(0,.70,-.83+n*.14,L-.22,.075,.133,"light","x");
+  if(o.wash){for(const z of [-.68,.64])box(-.48,1.44,z,.096,1.45,.45,"larch");box(-.48,2.36,0,.096,.28,1.75,"larch")}
+  if(o.finish){for(const z of [-.84,.85])for(let n=0;n<3;n++)box(-1.51,1.12,z+(n-1)*.095,2.0,.078,.09,"light");for(const x of [-2.27,-.82])for(const z of [-.8,.8])box(x,.91,z,.08,.42,.10,"darkwood")}
+  if(o.stove){box(-2.20,1.06,0,.45,.67,.45,"iron");box(-2.20,.95,.235,.30,.29,.02,"ember");if(kit.rearFlue){cylinder(-2.65,1.58,0,.075,.94,"iron","x");cylinder(-3.12,2.44,0,.075,1.78,"iron");cylinder(-3.12,3.35,0,.115,.045,"flashing")}else{cylinder(-2.20,2.34,0,.075,2.0,"iron");cylinder(-2.20,3.37,0,.115,.045,"flashing")}}
+  if(o.terrace){for(let n=0;n<8;n++)box(3.0+n*.12,.58,0,.112,.075,2.04,"larch");for(const z of [-.75,.75])box(3.64,.32,z,.17,.48,.17,"darkwood")}
+  if(o.exit&&o.terrace)box(3.99,.32,0,.40,.19,.88,"larch");
+  if(o.foundation){for(const x of [-2,1.88])for(const z of [-.91,.91])box(x,.02,z,.60,.16,.60,"base")}
+  if(o.water)cylinder(-.02,.58,-.58,.052,.5,"water");if(o.power)box(-1.08,.96,-1.28,.21,.25,.10,"iron");
+  for(const [name,list] of batches){const norms=list.map(g=>g.index?g.toNonIndexed():g);const g=mergeGeometries(norms,false);norms.forEach((v,i)=>{if(v!==list[i])v.dispose();list[i].dispose()});if(g){const mesh=new T.Mesh(g,mat[name]);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh)}}
+  return root;
+ }
  const {options:o,wall}=kit;const F=.43,H=2.62,B=F+H,S=plan.halfDepth,L=plan.halfLength,rise=.94;
  const {steamWall,washWall,hall,entry,deckDoor}=plan;const secondary=o.terrace&&o.exit;
  const timber=(i:number)=>Math.sin(i*12.7)>.18?"cedar":"cedar2";
  // Continuous structural base: foundation is a separate, optional site scope.
- box(0,.27,0,6.08,.24,3.38,"darkwood");
+ box(0,.27,0,6.08,.24,3.38,wall==="brick"?"base":"darkwood");
  if(kit.module){for(const x of [-2.9,0,2.9])box(x,.12,0,.14,.12,3.48,"iron");for(const z of [-1.6,1.6])box(0,.13,z,6.2,.15,.12,"iron")}
  if(o.foundation){for(const x of [-2.7,0,2.7])for(const z of [-1.39,1.39]){box(x,.04,z,.53,.27,.54,"base");box(x,.175,z,.42,.045,.43,"rubber")}}
  // Lay tighter boards with separate mineral flooring reserved for the wet zone.
@@ -68,7 +105,20 @@ export function buildKit(kit:Kit,cut:boolean,mat:ReturnType<typeof surfaces>["ma
  function wallRun(axis:"x"|"z",fixed:number,a:number,b:number,low:number,high:number){
   const len=b-a,mid=(a+b)/2,aStart=a;
   const rect=(q:number,y:number,l:number,h:number,th:number,key:MaterialName,grain:Axis)=>axis==="x"?box(q,y,fixed,l,h,th,key,grain):box(fixed,y,q,th,h,l,key,grain);
-  if(wall==="frame"){
+  if(wall==="brick"){
+   // Thin, staggered face units on continuous cores. Cut/window/door boundaries
+   // use the same clipping as the existing scene; units are strictly illustrative.
+   rect(mid,(low+high)/2,len,high-low,.181,"grout",axis);
+   const sh=.155,sw=.34;
+   for(let row=Math.floor((low-F)/sh);F+row*sh<high-.001;row++){
+    const by=Math.max(low,F+row*sh+.005),ty=Math.min(high,F+(row+1)*sh-.005);if(ty-by<.003)continue;
+    const off=(row%2)*sw/2;
+    for(let n=Math.floor((a-off)/sw);n*sw+off<b-.001;n++){
+     const x1=Math.max(a,n*sw+off+.007),x2=Math.min(b,(n+1)*sw+off-.007);
+     if(x2-x1>.003)rect((x1+x2)/2,(by+ty)/2,x2-x1,ty-by,.2,(n+row*3)%4===0?"brickB":"brickA",axis);
+    }
+   }
+  }else if(wall==="frame"){
    rect(mid,(low+high)/2,len,high-low,.127,"cedar",axis);
    const count=Math.ceil(len/.19);
    for(let i=0;i<count;i++)rect(a+len/count*(i+.5),(low+high)/2,len/count-.005,high-low,.145,timber(i),"y");

@@ -1,0 +1,77 @@
+{
+  "brand": "Брик&вуд",
+  "head": [
+    "Баня",
+    "по проекту"
+  ],
+  "tag": "Бани по проектам",
+  "scope": "Бани по проектам",
+  "intro": "Начните с банного раздела каталога и подготовьте свой эскиз к обсуждению.",
+  "question": "Можно ли сравнить планировку из банного каталога с моим эскизом?",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Сайт компании",
+      "https://brkwood.ru/"
+    ]
+  ],
+  "address": "",
+  "services": [
+    [
+      "Проекты бань",
+      "Можно ли сравнить планировку из банного каталога с моим эскизом?"
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Бани по проектам. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#0b0610",
+    "--ink": "#150f1a",
+    "--cream": "#f7efff",
+    "--sheet": "#f4ebfd",
+    "--heading": "#f9f3ff",
+    "--pale": "#dfcfee",
+    "--muted": "#dfd6e7",
+    "--honey": "#feafbf",
+    "--line": "#dcd3e5",
+    "--graphite": "#9d6b76",
+    "--warm": "#efa1b1",
+    "--shade": "#06030a",
+    "--pinfill": "#ffd5dd",
+    "--focus": "#fdc5d0",
+    "--focus-light": "#6c3e49",
+    "--light-dim": "#62546f",
+    "--green": "#4b3e57",
+    "--plan-base": "#ece3f5",
+    "--plan-outline": "#9b8ca8",
+    "--plan-walls": "#34273f",
+    "--plan-doors": "#91606b",
+    "--plan-label": "#32263d",
+    "--control-light": "#fed5dc",
+    "--control-deep": "#ed9fb0",
+    "--light-copy": "#51445d",
+    "--estimate-base": "#fdfbff",
+    "--testimonial-paper": "#e4dbec",
+    "--negative": "#721e07",
+    "--copy": "#f9f3ff",
+    "--inverse": "#150f1a",
+    "--accent": "#feafbf",
+    "--action": "#feafbf",
+    "--hairline": "#dcd3e5"
+  },
+  "logo": "/client-art/b947/mark.png",
+  "variants": [],
+  "stages": [],
+  "markSize": [
+    587,
+    420
+  ],
+  "symbolOnly": false,
+  "markGround": true
+}

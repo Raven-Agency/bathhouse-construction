@@ -4,12 +4,13 @@ export const work={
   delivery:"Доставка и разгрузка",water:"Подвод воды и слив",power:"Подвод электричества"
 } as const;
 export type Work=keyof typeof work;
-export const walls={frame:"Каркас",square:"Брус",log:"Бревно"} as const;
+export const walls={frame:"Каркас",square:"Брус",log:"Бревно",brick:"Кирпичная кладка",barrel:"Круглый корпус"} as const;
 export type Wall=keyof typeof walls;
-export type Kit={wall:Wall;module:boolean;options:Record<Work,boolean>};
+export type Kit={rearFlue?:boolean;wall:Wall;module:boolean;options:Record<Work,boolean>};
 const ids=Object.keys(work) as Work[];
 export function preset(full:boolean,wall:Wall="frame",module=false):Kit{
  const options=Object.fromEntries(ids.map(k=>[k,full&&["finish","stove","terrace","wash","exit","assembly","design"].includes(k)])) as Kit["options"];
+ if(wall==="barrel")options.exit=false;
  return {wall,module,options};
 }
 export function toggle(kit:Kit,id:Work):Kit{
@@ -26,8 +27,8 @@ export function pack(kit:Kit){
  return "Свой набор";
 }
 export function components(kit:Kit){
- return ["Изготовление коробки",...ids.filter(k=>kit.options[k]).map(k=>work[k])];
+ return [kit.wall==="brick"?"Возведение кирпичной коробки":kit.wall==="barrel"?"Корпус бани-бочки":"Изготовление коробки",...ids.filter(k=>kit.options[k]).map(k=>work[k])];
 }
 export function specification(kit:Kit){
- return ["Стены: "+walls[kit.wall]+".","Поставка: "+(kit.module?"готовый модуль":"комплект деталей")+".","Состав запроса: "+components(kit).join("; ")+".","Прошу уточнить совместимость и стоимость по участку."].join("\n");
+ return ["Стены: "+walls[kit.wall]+".",kit.wall==="brick"?"Возведение: кладка на участке.":kit.wall==="barrel"?"Доставка и установка: уточнить для участка.":"Поставка: "+(kit.module?"готовый модуль":"комплект деталей")+".","Состав запроса: "+components(kit).join("; ")+".","Прошу уточнить совместимость и стоимость по участку."].join("\n");
 }

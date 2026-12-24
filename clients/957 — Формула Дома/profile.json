@@ -1,0 +1,84 @@
+{
+  "brand": "Формула Дома",
+  "head": [
+    "Каркас",
+    "или брус"
+  ],
+  "tag": "Каркасные бани и бани из бруса",
+  "scope": "Каркасные бани и бани из бруса",
+  "intro": "Сравните два банных направления, а затем выберите площадь и состав работ.",
+  "question": "Как изменятся состав и стоимость при выборе между брусом и каркасом?",
+  "wall": "frame",
+  "modular": false,
+  "links": [
+    [
+      "Сайт компании",
+      "https://fm-doma.ru/"
+    ]
+  ],
+  "address": "",
+  "services": [
+    [
+      "Каркасные бани",
+      "Как изменятся состав и стоимость при выборе между брусом и каркасом?"
+    ],
+    [
+      "Бани из бруса",
+      "Как изменятся состав и стоимость при выборе между брусом и каркасом?"
+    ]
+  ],
+  "faq": [
+    [
+      "Какое направление здесь представлено?",
+      "Каркасные бани и бани из бруса. Иллюстративные комплектации в конструкторе не заменяют подтверждение подрядчика."
+    ]
+  ],
+  "projects": [],
+  "colors": {
+    "--night": "#040b03",
+    "--ink": "#0c150a",
+    "--cream": "#eaf8e8",
+    "--sheet": "#e7f4e4",
+    "--heading": "#edfaeb",
+    "--pale": "#c7dec3",
+    "--muted": "#d1decf",
+    "--honey": "#fcb4a0",
+    "--line": "#cfdccd",
+    "--graphite": "#9e6e61",
+    "--warm": "#f0a590",
+    "--shade": "#010601",
+    "--pinfill": "#fed8cd",
+    "--focus": "#fec8b9",
+    "--focus-light": "#6d4135",
+    "--light-dim": "#4d614a",
+    "--green": "#374a34",
+    "--plan-base": "#dfecdd",
+    "--plan-outline": "#849a80",
+    "--plan-walls": "#20331e",
+    "--plan-doors": "#926356",
+    "--plan-label": "#1f321c",
+    "--control-light": "#ffd7cc",
+    "--control-deep": "#eea38e",
+    "--light-copy": "#3d513a",
+    "--estimate-base": "#f7fff6",
+    "--testimonial-paper": "#d6e3d4",
+    "--negative": "#721e07",
+    "--copy": "#edfaeb",
+    "--inverse": "#0c150a",
+    "--accent": "#fcb4a0",
+    "--action": "#fcb4a0",
+    "--hairline": "#cfdccd"
+  },
+  "logo": "/client-art/b957/mark.png",
+  "variants": [
+    "frame",
+    "square"
+  ],
+  "stages": [],
+  "markSize": [
+    760,
+    213
+  ],
+  "symbolOnly": false,
+  "markGround": false
+}

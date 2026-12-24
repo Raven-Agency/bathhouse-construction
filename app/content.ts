@@ -5,7 +5,7 @@ export type TextRow=Item&{body:string};
 export type Variant=TextRow&{art: "stud"|"module"|"beam"|"log"};
 export type PlanStyle="direct"|"pod"|"lounge"|"vestibule";
 export type Project=Item&{
-  choose:string; kind:string; bath:string; exit:string; price:number|null;
+  conceptArt?:boolean;choose:string; kind:string; bath:string; exit:string; price:number|null;
   plan:PlanStyle; art:string; rooms:string; extraViews:string[];
   included:TextRow[]; separate:TextRow[];
 }
